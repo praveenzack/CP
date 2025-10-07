@@ -1,0 +1,17 @@
+Flask==2.2.5
+Werkzeug==2.2.3
+requests==2.31.0
+python-dotenv==1.0.0
+anthropic>=0.21.0
+Jinja2==3.1.2
+MarkupSafe==2.1.3
+
+# Database drivers
+psycopg>=3.1.18        # Modern psycopg3 driver for Python 3.13
+oracledb>=3.1.1        # Oracle driver (thin mode default, already installed 3.1.1)
+
+# HTTP client used for SSL-bypass Anthropic client (installed 0.28.1)
+httpx>=0.27.0
+
+# Optional: add gunicorn if deploying to Linux (ignored on Windows dev)
+# gunicorn==21.2.0

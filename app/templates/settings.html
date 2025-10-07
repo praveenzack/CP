@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1>⚙️ Settings & Diagnostics</h1>
+        <p class="lead">Configuration, connection tests, and system diagnostics</p>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Settings</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<!-- Configuration Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>🔧 Configuration Debug</h5>
+            </div>
+            <div class="card-body">
+                <button id="debugBtn" class="btn btn-warning">Check Configuration</button>
+                <div id="debugResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Connection Tests Section -->
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>🗄️ Database Connection</h5>
+            </div>
+            <div class="card-body">
+                <button id="testDbBtn" class="btn btn-info">Test Database</button>
+                <div id="dbTestResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>🔗 MCP Server</h5>
+            </div>
+            <div class="card-body">
+                <button id="testMcpBtn" class="btn btn-secondary">Test MCP</button>
+                <div id="mcpTestResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>🤖 Claude API</h5>
+            </div>
+            <div class="card-body">
+                <button id="testClaudeBtn" class="btn btn-primary">Test Claude</button>
+                <div id="claudeTestResult" class="mt-3"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- System Information -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>💻 System Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Environment</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Flask Environment:</strong> <span id="flaskEnv">{{ config.get('FLASK_ENV', 'Not set') }}</span></li>
+                            <li><strong>Python Version:</strong> <span id="pythonVersion">Loading...</span></li>
+                            <li><strong>Working Directory:</strong> <span id="workingDir">Loading...</span></li>
+                        </ul>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Database Configuration</h6>
+                        <ul class="list-unstyled">
+                            <li><strong>Host:</strong> <span id="dbHost">{{ config.get('DB_HOST', 'Not set') }}</span></li>
+                            <li><strong>Port:</strong> <span id="dbPort">{{ config.get('DB_PORT', 'Not set') }}</span></li>
+                            <li><strong>Database:</strong> <span id="dbName">{{ config.get('DB_NAME', 'Not set') }}</span></li>
+                            <li><strong>User:</strong> <span id="dbUser">{{ config.get('DB_USER', 'Not set') }}</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Instructions -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>📖 Setup Instructions</h5>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="setupAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="envSetup">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseEnv">
+                                Environment Configuration
+                            </button>
+                        </h2>
+                        <div id="collapseEnv" class="accordion-collapse collapse" data-bs-parent="#setupAccordion">
+                            <div class="accordion-body">
+                                <p>Create a <code>.env</code> file in your project root with:</p>
+                                <pre><code>SECRET_KEY=your-secret-key
+CLAUDE_API_KEY=your-claude-api-key
+DB_HOST=10.102.24.45
+DB_PORT=5432
+DB_NAME=upfadmin
+DB_USER=upfadmin
+DB_PASSWORD=upfadmin
+FLASK_ENV=development</code></pre>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header" id="mcpSetup">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseMcp">
+                                MCP Server Setup
+                            </button>
+                        </h2>
+                        <div id="collapseMcp" class="accordion-collapse collapse" data-bs-parent="#setupAccordion">
+                            <div class="accordion-body">
+                                <ol>
+                                    <li>Install Node.js from <a href="https://nodejs.org/" target="_blank">https://nodejs.org/</a></li>
+                                    <li>Install MCP PostgreSQL server: <code>npm install -g @modelcontextprotocol/server-postgres</code></li>
+                                    <li>Restart your terminal</li>
+                                    <li>Test with: <code>npx @modelcontextprotocol/server-postgres --version</code></li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Utility functions
+function showLoading(elementId, message = 'Loading...') {
+    document.getElementById(elementId).innerHTML = `<div class="spinner-border spinner-border-sm" role="status"></div> ${message}`;
+}
+
+function showError(elementId, error) {
+    document.getElementById(elementId).innerHTML = `<div class="alert alert-danger">❌ ${error}</div>`;
+}
+
+function showSuccess(elementId, message) {
+    document.getElementById(elementId).innerHTML = `<div class="alert alert-success">✅ ${message}</div>`;
+}
+
+function formatJsonForDisplay(data) {
+    return JSON.stringify(data, null, 2);
+}
+
+// Debug Configuration
+document.getElementById('debugBtn').addEventListener('click', function() {
+    const resultDiv = 'debugResult';
+    showLoading(resultDiv, 'Checking configuration...');
+    
+    fetch('/settings/debug-config')
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById(resultDiv).innerHTML = `
+                <div class="alert alert-info">
+                    <h6>📋 Configuration Status</h6>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        <pre style="font-size: 0.8em; white-space: pre-wrap;">${formatJsonForDisplay(data)}</pre>
+                    </div>
+                </div>
+            `;
+        })
+        .catch(error => {
+            showError(resultDiv, error.message);
+        });
+});
+
+// Test Database Connection
+document.getElementById('testDbBtn').addEventListener('click', function() {
+    const resultDiv = 'dbTestResult';
+    showLoading(resultDiv, 'Testing database...');
+    
+    fetch('/settings/test-db')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById(resultDiv).innerHTML = `
+                    <div class="alert alert-success">
+                        <h6>✅ Database Connected!</h6>
+                        <small><strong>Host:</strong> ${data.config_used?.host}:${data.config_used?.port}</small><br>
+                        <small><strong>Database:</strong> ${data.config_used?.database}</small><br>
+                        <small><strong>User:</strong> ${data.config_used?.user}</small>
+                    </div>
+                `;
+            } else {
+                document.getElementById(resultDiv).innerHTML = `
+                    <div class="alert alert-danger">
+                        <h6>❌ Database Connection Failed</h6>
+                        <strong>Error:</strong> ${data.error}<br>
+                        ${data.config_used ? `<small>Tried: ${data.config_used.host}:${data.config_used.port}/${data.config_used.database}</small>` : ''}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            showError(resultDiv, error.message);
+        });
+});
+
+// Test MCP Server
+document.getElementById('testMcpBtn').addEventListener('click', function() {
+    const resultDiv = 'mcpTestResult';
+    showLoading(resultDiv, 'Testing MCP server...');
+    
+    fetch('/settings/test-mcp')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById(resultDiv).innerHTML = `
+                    <div class="alert alert-success">
+                        <h6>✅ MCP Server Available!</h6>
+                        <small><strong>NPX Path:</strong> ${data.npx_path}</small><br>
+                        <small><strong>Version:</strong> ${data.version_output}</small>
+                    </div>
+                `;
+            } else {
+                document.getElementById(resultDiv).innerHTML = `
+                    <div class="alert alert-danger">
+                        <h6>❌ MCP Server Issue</h6>
+                        <strong>Error:</strong> ${data.error}<br>
+                        ${data.solution ? `<small><strong>Solution:</strong> ${data.solution}</small>` : ''}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            showError(resultDiv, error.message);
+        });
+});
+
+// Test Claude API
+document.getElementById('testClaudeBtn').addEventListener('click', function() {
+    const btn = this;
+    const originalText = btn.innerHTML;
+    const resultDiv = document.getElementById('claudeResult');
+    
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
+    resultDiv.innerHTML = '<div class="alert alert-info">Testing Claude API...</div>';
+    
+    console.log('Testing Claude API...');
+    
+    fetch('/settings/test-claude', {
+        method: 'POST',
+        headers: { 
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+        },
+        body: JSON.stringify({})
+    })
+    .then(response => {
+        console.log('Claude test response status:', response.status);
+        console.log('Claude test response headers:', response.headers.get('content-type'));
+        
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            return response.text().then(text => {
+                console.error('Received non-JSON response for Claude test:', text.substring(0, 500));
+                throw new Error('Server returned HTML instead of JSON for Claude test. Check server logs.');
+            });
+        }
+        
+        return response.json();
+    })
+    .then(data => {
+        console.log('Claude test data received:', data);
+        
+        if (data.success) {
+            resultDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <h6><i class="fas fa-check-circle"></i> Claude API Test Successful</h6>
+                    <p><strong>Response:</strong> ${data.response}</p>
+                    <p><strong>Model:</strong> ${data.model}</p>
+                    <small>Input tokens: ${data.usage.input_tokens}, Output tokens: ${data.usage.output_tokens}</small>
+                </div>
+            `;
+        } else {
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger">
+                    <h6><i class="fas fa-exclamation-circle"></i> Claude API Test Failed</h6>
+                    <p><strong>Error:</strong> ${data.error}</p>
+                    ${data.error_type ? `<small>Error type: ${data.error_type}</small>` : ''}
+                </div>
+            `;
+        }
+    })
+    .catch(error => {
+        console.error('Claude test error:', error);
+        resultDiv.innerHTML = `
+            <div class="alert alert-danger">
+                <h6><i class="fas fa-exclamation-circle"></i> Claude API Test Error</h6>
+                <p><strong>Error:</strong> ${error.message}</p>
+            </div>
+        `;
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+    });
+});
+
+// Load system info on page load
+document.addEventListener('DOMContentLoaded', function() {
+    // Update system info
+    document.getElementById('workingDir').textContent = 'Loading...';
+    document.getElementById('pythonVersion').textContent = 'Loading...';
+    
+    // You can add API calls to get system info if needed
+});
+</script>
+{% endblock %}

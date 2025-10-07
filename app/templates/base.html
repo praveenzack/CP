@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ContextPulse - PostgreSQL Analytics{% endblock %}</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- App Theme & Tokens -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <!-- Existing overrides (to consolidate later) -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-chart-line me-2"></i>ContextPulse
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint == 'main.index' %}active{% endif %}" href="/">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint and 'reports' in request.endpoint %}active{% endif %}" href="/reports">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {% if request.endpoint and 'settings' in request.endpoint %}active{% endif %}" href="/settings">
+                            <i class="fas fa-cog me-1"></i>Settings
+                        </a>
+                    </li>
+                </ul>
+                
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item me-2">
+                        <button id="themeToggle" class="btn-theme-toggle" type="button" aria-pressed="false" aria-label="Toggle dark mode">
+                            <i class="fas fa-moon" id="themeToggleIcon"></i>
+                            <span class="d-none d-md-inline" id="themeToggleText">Dark</span>
+                        </button>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user me-1"></i>Admin
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog me-2"></i>Settings</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-question-circle me-2"></i>Help</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <span class="navbar-text" id="navSystemStatusWrapper">
+                            <span class="status-indicator status-online" id="systemStatus" aria-hidden="true"></span>
+                            <span id="systemStatusText" role="status" aria-live="polite">System Online</span>
+                            <span class="visually-hidden" id="systemStatusAnnounce">System status online</span>
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container-fluid py-4">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="row">
+                    <div class="col-12">
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert">
+                                {% if category == 'error' %}
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                {% elif category == 'success' %}
+                                    <i class="fas fa-check-circle me-2"></i>
+                                {% elif category == 'warning' %}
+                                    <i class="fas fa-exclamation-circle me-2"></i>
+                                {% else %}
+                                    <i class="fas fa-info-circle me-2"></i>
+                                {% endif %}
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h5><i class="fas fa-chart-line me-2"></i>ContextPulse</h5>
+                    <p class="mb-0">PostgreSQL Performance Analytics with AI-powered insights</p>
+                    <small class="text-muted">Powered by Model Context Protocol (MCP) and Claude AI</small>
+                </div>
+                <div class="col-md-3">
+                    <h6>Features</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="/reports" class="text-light text-decoration-none">
+                            <i class="fas fa-chart-bar me-1"></i>Performance Reports
+                        </a></li>
+                        <li><a href="/reports" class="text-light text-decoration-none">
+                            <i class="fas fa-brain me-1"></i>AI Analysis
+                        </a></li>
+                        <li><a href="/settings" class="text-light text-decoration-none">
+                            <i class="fas fa-cog me-1"></i>Configuration
+                        </a></li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6>System Status</h6>
+                    <ul class="list-unstyled">
+                        <li>
+                            <span class="status-indicator status-online"></span>
+                            <span>Database: <span id="footerDbStatus">Connected</span></span>
+                        </li>
+                        <li>
+                            <span class="status-indicator status-online"></span>
+                            <span>MCP: <span id="footerMcpStatus">Active</span></span>
+                        </li>
+                        <li>
+                            <span class="status-indicator status-online"></span>
+                            <span>Claude AI: <span id="footerClaudeStatus">Ready</span></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <small>&copy; 2024 ContextPulse. Built with Flask, PostgreSQL, and Claude AI.</small>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <small>
+                        Version 1.0.0 | 
+                        <a href="#" class="text-light">Documentation</a> | 
+                        <a href="#" class="text-light">Support</a>
+                    </small>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Loading Overlay (Hidden by default) -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="loading-content">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <div class="mt-3">
+                <h5>Processing Request</h5>
+                <p class="mb-0">Please wait while we analyze your data...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
+    <!-- jQuery (kept for compatibility; can be removed later if unused) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js" defer></script>
+    <!-- App scripts -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <!-- Page-specific JavaScript -->
+    {% block scripts %}{% endblock %}
+</body>
+</html>

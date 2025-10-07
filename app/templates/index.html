@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <h1 class="display-4 fw-bold mb-4">
+                    <i class="fas fa-chart-line me-3"></i>ContextPulse
+                </h1>
+                <p class="lead mb-4">
+                    AI-powered PostgreSQL performance analytics using Model Context Protocol (MCP) and Claude AI
+                </p>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="/reports" class="btn btn-light btn-lg px-4 me-md-2">
+                        <i class="fas fa-chart-bar me-2"></i>View Reports
+                    </a>
+                    <a href="/settings" class="btn btn-outline-light btn-lg px-4">
+                        <i class="fas fa-cog me-2"></i>Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5">Key Features</h2>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain text-primary"></i>
+                    </div>
+                    <h5 class="card-title">AI-Powered Analysis</h5>
+                    <p class="card-text">
+                        Get intelligent insights about your PostgreSQL database performance using Claude AI. 
+                        Ask questions in natural language and receive detailed analysis.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line text-success"></i>
+                    </div>
+                    <h5 class="card-title">Real-time Monitoring</h5>
+                    <p class="card-text">
+                        Monitor your database performance in real-time with live statistics, 
+                        connection counts, cache hit ratios, and transaction metrics.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card h-100 text-center">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-plug text-info"></i>
+                    </div>
+                    <h5 class="card-title">MCP Integration</h5>
+                    <p class="card-text">
+                        Built on the Model Context Protocol for secure, standardized communication 
+                        with your PostgreSQL database through dedicated MCP servers.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Performance Metrics Preview -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="text-center mb-4">Performance Insights</h3>
+        </div>
+    </div>
+    
+    <div class="row g-3">
+        <div class="col-lg-3 col-md-6">
+            <div class="dashboard-widget metric-card">
+                <div class="widget-icon text-primary">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="widget-label">Active Connections</div>
+                <div class="widget-value text-primary">Monitor Live</div>
+                <small class="text-muted">Real-time connection tracking</small>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="dashboard-widget metric-card metric-card-success">
+                <div class="widget-icon text-success">
+                    <i class="fas fa-tachometer-alt"></i>
+                </div>
+                <div class="widget-label">Cache Hit Ratio</div>
+                <div class="widget-value text-success">Optimize</div>
+                <small class="text-muted">Buffer cache efficiency</small>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="dashboard-widget metric-card metric-card-info">
+                <div class="widget-icon text-info">
+                    <i class="fas fa-database"></i>
+                </div>
+                <div class="widget-label">Database Size</div>
+                <div class="widget-value text-info">Track Growth</div>
+                <small class="text-muted">Storage utilization</small>
+            </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6">
+            <div class="dashboard-widget metric-card metric-card-warning">
+                <div class="widget-icon text-warning">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <div class="widget-label">Transactions</div>
+                <div class="widget-value text-warning">Analyze</div>
+                <small class="text-muted">Commit/rollback ratios</small>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-rocket me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <a href="/reports" class="btn btn-primary w-100">
+                                <i class="fas fa-chart-bar me-2"></i>View Performance Reports
+                            </a>
+                            <small class="text-muted d-block mt-1">
+                                Get comprehensive database performance analysis
+                            </small>
+                        </div>
+                        <div class="col-md-4">
+                            <a href="/settings" class="btn btn-info w-100">
+                                <i class="fas fa-cog me-2"></i>Configure Settings
+                            </a>
+                            <small class="text-muted d-block mt-1">
+                                Set up database connections and test systems
+                            </small>
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-success w-100" onclick="location.href='/reports'">
+                                <i class="fas fa-brain me-2"></i>Ask AI Assistant
+                            </button>
+                            <small class="text-muted d-block mt-1">
+                                Get AI-powered insights about your database
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System Status Overview -->
+    <div class="row mt-5 mb-4">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h6 class="mb-1">System Overview</h6>
+                            <p class="mb-0 text-muted">
+                                ContextPulse connects to your PostgreSQL database using the Model Context Protocol (MCP) 
+                                and provides AI-powered analysis through Claude. All connections are secure and data remains 
+                                within your control.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                            <div class="d-flex flex-column gap-1">
+                                <span class="badge bg-primary">MCP Protocol</span>
+                                <span class="badge bg-success">Claude AI</span>
+                                <span class="badge bg-info">PostgreSQL</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add some interactive effects
+    const cards = document.querySelectorAll('.card');
+    cards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-2px)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+    
+    // Optional: Add a welcome message
+    setTimeout(() => {
+        ContextPulse.showToast('Welcome to ContextPulse! Navigate to Reports to start analyzing your database.', 'info');
+    }, 1000);
+});
+</script>
+{% endblock %}
