@@ -14,12 +14,62 @@
     </div>
 </div>
 
+<!-- Workspace Management Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5>🗃️ Workspace Management</h5>
+                <button class="btn btn-primary btn-sm" onclick="WorkspaceConfig.showCreateModal()">
+                    <i class="fas fa-plus me-1"></i>New Workspace
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <p>Manage your database workspace configurations. Each workspace represents a connection to a PostgreSQL or Oracle database.</p>
+                        <div class="d-flex gap-2 mb-3">
+                            <button class="btn btn-outline-secondary btn-sm" onclick="WorkspaceSelector.show()">
+                                <i class="fas fa-list me-1"></i>Browse Workspaces
+                            </button>
+                            <button class="btn btn-outline-info btn-sm" id="refreshWorkspaceList">
+                                <i class="fas fa-sync-alt me-1"></i>Refresh List
+                            </button>
+                        </div>
+                        <div id="workspaceListContainer">
+                            <!-- Workspace list will be populated here -->
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light h-100">
+                            <div class="card-body">
+                                <h6>Quick Actions</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-sm btn-outline-primary" onclick="WorkspaceConfig.showCreateModal()">
+                                        <i class="fas fa-database me-1"></i>Add PostgreSQL
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="createOracleWorkspace()">
+                                        <i class="fas fa-server me-1"></i>Add Oracle
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-info" onclick="testAllWorkspaces()">
+                                        <i class="fas fa-network-wired me-1"></i>Test All Connections
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Configuration Section -->
 <div class="row mt-4">
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5>🔧 Configuration Debug</h5>
+                <h5>🔧 System Configuration</h5>
             </div>
             <div class="card-body">
                 <button id="debugBtn" class="btn btn-warning">Check Configuration</button>
@@ -119,7 +169,7 @@
                             <div class="accordion-body">
                                 <p>Create a <code>.env</code> file in your project root with:</p>
                                 <pre><code>SECRET_KEY=your-secret-key
-CLAUDE_API_KEY=your-claude-api-key
+ANTHROPIC_API_KEY=your-anthropic-api-key
 DB_HOST=10.102.24.45
 DB_PORT=5432
 DB_NAME=upfadmin
@@ -262,7 +312,7 @@ document.getElementById('testMcpBtn').addEventListener('click', function() {
 document.getElementById('testClaudeBtn').addEventListener('click', function() {
     const btn = this;
     const originalText = btn.innerHTML;
-    const resultDiv = document.getElementById('claudeResult');
+    const resultDiv = document.getElementById('claudeTestResult');
     
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Testing...';
@@ -333,11 +383,190 @@ document.getElementById('testClaudeBtn').addEventListener('click', function() {
     });
 });
 
+// Workspace management functions
+function createOracleWorkspace() {
+    if (typeof WorkspaceConfig !== 'undefined') {
+        WorkspaceConfig.showCreateModal();
+        // Pre-select Oracle when modal is shown
+        setTimeout(() => {
+            document.getElementById('loadOracleTemplate').click();
+        }, 500);
+    } else {
+        ContextPulse.showToast('Workspace configuration not available', 'error');
+    }
+}
+
+async function loadWorkspaceList() {
+    const container = document.getElementById('workspaceListContainer');
+    
+    try {
+        container.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin"></i> Loading workspaces...</div>';
+        
+        const response = await fetch('/api/workspaces');
+        const result = await response.json();
+        
+        if (result.success) {
+            const workspaces = result.data;
+            
+            if (workspaces.length === 0) {
+                container.innerHTML = `
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No workspaces configured yet. Create your first workspace to get started.
+                    </div>
+                `;
+            } else {
+                let html = '<div class="list-group">';
+                
+                workspaces.forEach(workspace => {
+                    const config = workspace.connection_config;
+                    let connectionInfo = '';
+                    
+                    if (workspace.database_type === 'postgresql') {
+                        connectionInfo = `${config.host}:${config.port}/${config.database}`;
+                    } else if (workspace.database_type === 'oracle') {
+                        connectionInfo = `${config.host}:${config.port}/${config.service_name}`;
+                    }
+                    
+                    const badgeClass = workspace.database_type === 'postgresql' ? 'bg-primary' : 'bg-warning';
+                    
+                    html += `
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">
+                                        ${workspace.name}
+                                        <span class="badge ${badgeClass} ms-2">${workspace.database_type.toUpperCase()}</span>
+                                        ${workspace.is_current ? '<span class="badge bg-success ms-1">CURRENT</span>' : ''}
+                                    </h6>
+                                    <p class="mb-1 small text-muted">${connectionInfo}</p>
+                                    ${workspace.description ? `<small>${workspace.description}</small>` : ''}
+                                </div>
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary" onclick="testWorkspaceConnection(${workspace.id})" title="Test Connection">
+                                        <i class="fas fa-plug"></i>
+                                    </button>
+                                    <button class="btn btn-outline-primary" onclick="WorkspaceConfig.showEditModal(${workspace.id})" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="btn btn-outline-danger" onclick="confirmDeleteWorkspace(${workspace.id}, '${workspace.name}')" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += '</div>';
+                container.innerHTML = html;
+            }
+        } else {
+            throw new Error(result.error || 'Failed to load workspaces');
+        }
+    } catch (error) {
+        console.error('Error loading workspace list:', error);
+        container.innerHTML = `
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Error loading workspaces: ${error.message}
+            </div>
+        `;
+    }
+}
+
+async function testWorkspaceConnection(workspaceId) {
+    try {
+        const response = await fetch(`/api/workspaces/${workspaceId}/test`, {
+            method: 'POST'
+        });
+        const result = await response.json();
+        
+        if (result.success && result.data.success) {
+            ContextPulse.showToast('Connection test successful!', 'success');
+        } else {
+            ContextPulse.showToast(`Connection test failed: ${result.data.message}`, 'error');
+        }
+    } catch (error) {
+        ContextPulse.showToast('Connection test error', 'error');
+    }
+}
+
+async function confirmDeleteWorkspace(workspaceId, workspaceName) {
+    if (confirm(`Are you sure you want to delete the workspace "${workspaceName}"? This action cannot be undone.`)) {
+        try {
+            const response = await fetch(`/api/workspaces/${workspaceId}`, {
+                method: 'DELETE'
+            });
+            const result = await response.json();
+            
+            if (result.success) {
+                ContextPulse.showToast('Workspace deleted successfully', 'success');
+                loadWorkspaceList(); // Refresh the list
+            } else {
+                throw new Error(result.error);
+            }
+        } catch (error) {
+            ContextPulse.showToast(`Failed to delete workspace: ${error.message}`, 'error');
+        }
+    }
+}
+
+async function testAllWorkspaces() {
+    const container = document.getElementById('workspaceListContainer');
+    
+    try {
+        const response = await fetch('/api/workspaces');
+        const result = await response.json();
+        
+        if (result.success) {
+            const workspaces = result.data;
+            
+            ContextPulse.showToast(`Testing ${workspaces.length} workspace connections...`, 'info');
+            
+            let passed = 0;
+            let failed = 0;
+            
+            for (const workspace of workspaces) {
+                try {
+                    const testResponse = await fetch(`/api/workspaces/${workspace.id}/test`, {
+                        method: 'POST'
+                    });
+                    const testResult = await testResponse.json();
+                    
+                    if (testResult.success && testResult.data.success) {
+                        passed++;
+                    } else {
+                        failed++;
+                    }
+                } catch (error) {
+                    failed++;
+                }
+            }
+            
+            ContextPulse.showToast(`Connection tests completed: ${passed} passed, ${failed} failed`, passed > failed ? 'success' : 'warning');
+        }
+    } catch (error) {
+        ContextPulse.showToast('Failed to test workspace connections', 'error');
+    }
+}
+
+// Event listeners for workspace management
+document.getElementById('refreshWorkspaceList').addEventListener('click', loadWorkspaceList);
+
+// Listen for workspace changes to refresh the list
+document.addEventListener('workspaceChanged', function() {
+    loadWorkspaceList();
+});
+
 // Load system info on page load
 document.addEventListener('DOMContentLoaded', function() {
     // Update system info
     document.getElementById('workingDir').textContent = 'Loading...';
     document.getElementById('pythonVersion').textContent = 'Loading...';
+    
+    // Load workspace list
+    loadWorkspaceList();
     
     // You can add API calls to get system info if needed
 });

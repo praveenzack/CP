@@ -1,0 +1,802 @@
+<!-- Workspace Configuration Modal -->
+<div class="modal fade" id="workspaceConfigModal" tabindex="-1" aria-labelledby="workspaceConfigModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="workspaceConfigModalLabel">
+                    <i class="fas fa-database me-2"></i>
+                    <span id="configModalTitle">Create New Workspace</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Configuration Form -->
+                <form id="workspaceConfigForm" novalidate>
+                    <!-- Workspace Name -->
+                    <div class="mb-3">
+                        <label for="workspaceName" class="form-label">
+                            Workspace Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" id="workspaceName" name="workspaceName" 
+                               placeholder="Enter a descriptive name for this workspace" required>
+                        <div class="invalid-feedback">
+                            Please provide a workspace name.
+                        </div>
+                        <div class="form-text">
+                            Choose a unique name that helps identify this database environment.
+                        </div>
+                    </div>
+
+                    <!-- Database Type Selection -->
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Database Type <span class="text-danger">*</span>
+                        </label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card database-type-card" data-type="postgresql">
+                                    <div class="card-body text-center">
+                                        <input type="radio" class="form-check-input d-none" name="databaseType" 
+                                               value="postgresql" id="dbTypePostgreSQL" required>
+                                        <label for="dbTypePostgreSQL" class="database-type-label">
+                                            <i class="fas fa-database text-primary mb-2" style="font-size: 2rem;"></i>
+                                            <h6 class="card-title">PostgreSQL</h6>
+                                            <p class="card-text small text-muted">
+                                                Open-source relational database with advanced features
+                                            </p>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card database-type-card" data-type="oracle">
+                                    <div class="card-body text-center">
+                                        <input type="radio" class="form-check-input d-none" name="databaseType" 
+                                               value="oracle" id="dbTypeOracle" required>
+                                        <label for="dbTypeOracle" class="database-type-label">
+                                            <i class="fas fa-server text-warning mb-2" style="font-size: 2rem;"></i>
+                                            <h6 class="card-title">Oracle</h6>
+                                            <p class="card-text small text-muted">
+                                                Enterprise-grade database management system
+                                            </p>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="invalid-feedback">
+                            Please select a database type.
+                        </div>
+                    </div>
+
+                    <!-- Connection Configuration -->
+                    <div id="connectionConfig" class="mb-3" style="display: none;">
+                        <h6 class="mb-3">
+                            <i class="fas fa-plug me-2"></i>Connection Configuration
+                        </h6>
+                        
+                        <!-- PostgreSQL Configuration -->
+                        <div id="postgresqlConfig" class="connection-config-section" style="display: none;">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label for="pgHost" class="form-label">Host <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="pgHost" name="pgHost" 
+                                           placeholder="localhost" value="localhost" required>
+                                    <div class="invalid-feedback">Host is required.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="pgPort" class="form-label">Port <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="pgPort" name="pgPort" 
+                                           placeholder="5432" value="5432" min="1" max="65535" required>
+                                    <div class="invalid-feedback">Valid port number required.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="pgDatabase" class="form-label">Database <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="pgDatabase" name="pgDatabase" 
+                                           placeholder="postgres" required>
+                                    <div class="invalid-feedback">Database name is required.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="pgUsername" class="form-label">Username <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="pgUsername" name="pgUsername" 
+                                           placeholder="postgres" required>
+                                    <div class="invalid-feedback">Username is required.</div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="pgPassword" class="form-label">Password</label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="pgPassword" name="pgPassword" 
+                                               placeholder="Enter password">
+                                        <button class="btn btn-outline-secondary" type="button" id="togglePgPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">Leave blank if no password is required.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Oracle Configuration -->
+                        <div id="oracleConfig" class="connection-config-section" style="display: none;">
+                            <div class="row g-3">
+                                <div class="col-md-8">
+                                    <label for="oraHost" class="form-label">Host <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="oraHost" name="oraHost" 
+                                           placeholder="localhost" value="localhost" required>
+                                    <div class="invalid-feedback">Host is required.</div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="oraPort" class="form-label">Port <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="oraPort" name="oraPort" 
+                                           placeholder="1521" value="1521" min="1" max="65535" required>
+                                    <div class="invalid-feedback">Valid port number required.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="oraServiceName" class="form-label">Service Name <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="oraServiceName" name="oraServiceName" 
+                                           placeholder="XEPDB1" required>
+                                    <div class="invalid-feedback">Service name is required.</div>
+                                    <div class="form-text">Oracle service name or SID.</div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="oraUsername" class="form-label">Username <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="oraUsername" name="oraUsername" 
+                                           placeholder="system" required>
+                                    <div class="invalid-feedback">Username is required.</div>
+                                </div>
+                                <div class="col-12">
+                                    <label for="oraPassword" class="form-label">Password <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="oraPassword" name="oraPassword" 
+                                               placeholder="Enter password" required>
+                                        <button class="btn btn-outline-secondary" type="button" id="toggleOraPassword">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </div>
+                                    <div class="invalid-feedback">Password is required for Oracle connections.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Connection Test Section -->
+                        <div class="mt-4 p-3 bg-light rounded">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-network-wired me-2"></i>Connection Test
+                                </h6>
+                                <button type="button" class="btn btn-outline-primary btn-sm" id="testConnectionBtn">
+                                    <i class="fas fa-plug me-1"></i>Test Connection
+                                </button>
+                            </div>
+                            <div id="connectionTestResult" class="mt-2" style="display: none;">
+                                <!-- Test results will appear here -->
+                            </div>
+                            <p class="mb-0 text-muted small">
+                                Test the connection to verify your configuration before saving.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="workspaceDescription" class="form-label">Description</label>
+                        <textarea class="form-control" id="workspaceDescription" name="workspaceDescription" 
+                                  rows="2" placeholder="Optional description for this workspace"></textarea>
+                        <div class="form-text">
+                            Provide additional context about this workspace (optional).
+                        </div>
+                    </div>
+
+                    <!-- Load Template Section -->
+                    <div class="mt-4 p-3 border rounded">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h6 class="mb-0">
+                                <i class="fas fa-magic me-2"></i>Quick Templates
+                            </h6>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" class="btn btn-outline-secondary" id="loadPgTemplate">
+                                    <i class="fas fa-database me-1"></i>PostgreSQL
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="loadOracleTemplate">
+                                    <i class="fas fa-server me-1"></i>Oracle
+                                </button>
+                            </div>
+                        </div>
+                        <p class="mb-0 text-muted small">
+                            Load pre-configured templates with common default values.
+                        </p>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-1"></i>Cancel
+                </button>
+                <button type="button" class="btn btn-primary" id="saveWorkspaceBtn">
+                    <i class="fas fa-save me-1"></i>
+                    <span id="saveWorkspaceBtnText">Create Workspace</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Workspace Configuration JavaScript -->
+<script>
+class WorkspaceConfig {
+    static currentMode = 'create'; // 'create' or 'edit'
+    static currentWorkspaceId = null;
+    static templates = {};
+
+    static async init() {
+        console.log('Initializing WorkspaceConfig...');
+        await this.loadTemplates();
+        this.bindEvents();
+    }
+
+    static async loadTemplates() {
+        try {
+            const response = await fetch('/api/workspaces/templates');
+            const result = await response.json();
+            
+            if (result.success) {
+                this.templates = result.data;
+                console.log('Templates loaded:', Object.keys(this.templates));
+            }
+        } catch (error) {
+            console.error('Error loading templates:', error);
+        }
+    }
+
+    static bindEvents() {
+        // Database type selection
+        document.querySelectorAll('.database-type-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                this.selectDatabaseType(card.dataset.type);
+            });
+        });
+
+        // Password toggle buttons
+        document.getElementById('togglePgPassword').addEventListener('click', () => {
+            this.togglePasswordVisibility('pgPassword', 'togglePgPassword');
+        });
+        
+        document.getElementById('toggleOraPassword').addEventListener('click', () => {
+            this.togglePasswordVisibility('oraPassword', 'toggleOraPassword');
+        });
+
+        // Connection test button
+        document.getElementById('testConnectionBtn').addEventListener('click', () => {
+            this.testConnection();
+        });
+
+        // Template buttons
+        document.getElementById('loadPgTemplate').addEventListener('click', () => {
+            this.loadTemplate('postgresql');
+        });
+        
+        document.getElementById('loadOracleTemplate').addEventListener('click', () => {
+            this.loadTemplate('oracle');
+        });
+
+        // Save button
+        document.getElementById('saveWorkspaceBtn').addEventListener('click', () => {
+            this.saveWorkspace();
+        });
+
+        // Form validation
+        const form = document.getElementById('workspaceConfigForm');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.saveWorkspace();
+        });
+    }
+
+    static selectDatabaseType(type) {
+        // Update radio button
+        document.getElementById(`dbType${type.charAt(0).toUpperCase() + type.slice(1)}`).checked = true;
+        
+        // Update visual selection
+        document.querySelectorAll('.database-type-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        document.querySelector(`[data-type="${type}"]`).classList.add('selected');
+        
+        // Show connection configuration
+        document.getElementById('connectionConfig').style.display = 'block';
+        
+        // Show appropriate config section
+        document.getElementById('postgresqlConfig').style.display = type === 'postgresql' ? 'block' : 'none';
+        document.getElementById('oracleConfig').style.display = type === 'oracle' ? 'block' : 'none';
+        
+        // Update form validation
+        this.updateValidationRequirements(type);
+    }
+
+    static updateValidationRequirements(type) {
+        // Reset all required states
+        document.querySelectorAll('.connection-config-section input[required]').forEach(input => {
+            input.removeAttribute('required');
+        });
+        
+        // Set required for active database type
+        const configSection = type === 'postgresql' ? 'postgresqlConfig' : 'oracleConfig';
+        document.querySelectorAll(`#${configSection} input[data-required="true"], #${configSection} input.form-control:not([type="password"])`).forEach(input => {
+            if (!input.id.includes('Password') || type === 'oracle') {
+                input.setAttribute('required', 'required');
+            }
+        });
+        
+        // Oracle password is always required
+        if (type === 'oracle') {
+            document.getElementById('oraPassword').setAttribute('required', 'required');
+        }
+    }
+
+    static togglePasswordVisibility(passwordId, buttonId) {
+        const passwordInput = document.getElementById(passwordId);
+        const toggleButton = document.getElementById(buttonId);
+        const icon = toggleButton.querySelector('i');
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            icon.classList.replace('fa-eye', 'fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            icon.classList.replace('fa-eye-slash', 'fa-eye');
+        }
+    }
+
+    static loadTemplate(type) {
+        if (!this.templates[type]) {
+            ContextPulse.showToast('Template not available', 'error');
+            return;
+        }
+
+        const template = this.templates[type];
+        
+        // Set basic info
+        document.getElementById('workspaceName').value = template.name;
+        document.getElementById('workspaceDescription').value = template.description;
+        
+        // Select database type
+        this.selectDatabaseType(type);
+        
+        // Load connection config
+        const config = template.connection_config;
+        if (type === 'postgresql') {
+            document.getElementById('pgHost').value = config.host || '';
+            document.getElementById('pgPort').value = config.port || '';
+            document.getElementById('pgDatabase').value = config.database || '';
+            document.getElementById('pgUsername').value = config.username || '';
+            document.getElementById('pgPassword').value = config.password || '';
+        } else if (type === 'oracle') {
+            document.getElementById('oraHost').value = config.host || '';
+            document.getElementById('oraPort').value = config.port || '';
+            document.getElementById('oraServiceName').value = config.service_name || '';
+            document.getElementById('oraUsername').value = config.username || '';
+            document.getElementById('oraPassword').value = config.password || '';
+        }
+        
+        ContextPulse.showToast(`Loaded ${type.toUpperCase()} template`, 'success');
+    }
+
+    static collectFormData() {
+        const form = document.getElementById('workspaceConfigForm');
+        const formData = new FormData(form);
+        
+        const data = {
+            name: formData.get('workspaceName'),
+            database_type: formData.get('databaseType'),
+            description: formData.get('workspaceDescription') || null,
+            connection_config: {}
+        };
+
+        if (data.database_type === 'postgresql') {
+            data.connection_config = {
+                host: formData.get('pgHost'),
+                port: parseInt(formData.get('pgPort')),
+                database: formData.get('pgDatabase'),
+                username: formData.get('pgUsername'),
+                password: formData.get('pgPassword') || ''
+            };
+        } else if (data.database_type === 'oracle') {
+            data.connection_config = {
+                host: formData.get('oraHost'),
+                port: parseInt(formData.get('oraPort')),
+                service_name: formData.get('oraServiceName'),
+                username: formData.get('oraUsername'),
+                password: formData.get('oraPassword')
+            };
+        }
+
+        return data;
+    }
+
+    static validateForm() {
+        const form = document.getElementById('workspaceConfigForm');
+        const data = this.collectFormData();
+        let isValid = true;
+        const errors = [];
+
+        // Reset previous validation states
+        form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+
+        // Validate workspace name
+        if (!data.name || data.name.trim().length === 0) {
+            document.getElementById('workspaceName').classList.add('is-invalid');
+            errors.push('Workspace name is required');
+            isValid = false;
+        }
+
+        // Validate database type
+        if (!data.database_type) {
+            errors.push('Database type must be selected');
+            isValid = false;
+        }
+
+        // Validate connection config
+        if (data.database_type === 'postgresql') {
+            if (!data.connection_config.host) {
+                document.getElementById('pgHost').classList.add('is-invalid');
+                errors.push('PostgreSQL host is required');
+                isValid = false;
+            }
+            if (!data.connection_config.database) {
+                document.getElementById('pgDatabase').classList.add('is-invalid');
+                errors.push('Database name is required');
+                isValid = false;
+            }
+            if (!data.connection_config.username) {
+                document.getElementById('pgUsername').classList.add('is-invalid');
+                errors.push('Username is required');
+                isValid = false;
+            }
+        } else if (data.database_type === 'oracle') {
+            if (!data.connection_config.host) {
+                document.getElementById('oraHost').classList.add('is-invalid');
+                errors.push('Oracle host is required');
+                isValid = false;
+            }
+            if (!data.connection_config.service_name) {
+                document.getElementById('oraServiceName').classList.add('is-invalid');
+                errors.push('Service name is required');
+                isValid = false;
+            }
+            if (!data.connection_config.username) {
+                document.getElementById('oraUsername').classList.add('is-invalid');
+                errors.push('Username is required');
+                isValid = false;
+            }
+            if (!data.connection_config.password) {
+                document.getElementById('oraPassword').classList.add('is-invalid');
+                errors.push('Password is required for Oracle');
+                isValid = false;
+            }
+        }
+
+        return { isValid, errors, data };
+    }
+
+    static async testConnection() {
+        const validation = this.validateForm();
+        
+        if (!validation.isValid) {
+            ContextPulse.showToast('Please fix form errors before testing connection', 'error');
+            return;
+        }
+
+        const testBtn = document.getElementById('testConnectionBtn');
+        const originalContent = testBtn.innerHTML;
+        const resultDiv = document.getElementById('connectionTestResult');
+
+        // Show loading state
+        testBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Testing...';
+        testBtn.disabled = true;
+        resultDiv.style.display = 'block';
+        resultDiv.innerHTML = '<div class="text-info"><i class="fas fa-spinner fa-spin me-2"></i>Testing connection...</div>';
+
+        try {
+            // Create temporary workspace for testing
+            const testWorkspace = validation.data;
+            
+            const response = await fetch('/api/workspaces', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ ...testWorkspace, name: `__test_${Date.now()}__` })
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                const workspaceId = result.data.id;
+                
+                // Test the connection
+                const testResponse = await fetch(`/api/workspaces/${workspaceId}/test`, {
+                    method: 'POST'
+                });
+                
+                const testResult = await testResponse.json();
+                
+                // Clean up test workspace
+                await fetch(`/api/workspaces/${workspaceId}`, { method: 'DELETE' });
+                
+                if (testResult.success && testResult.data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-success mb-0">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Connection successful!</strong><br>
+                            <small>${testResult.data.message}</small>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="alert alert-danger mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Connection failed:</strong><br>
+                            <small>${testResult.data.message}</small>
+                        </div>
+                    `;
+                }
+            } else {
+                throw new Error(result.error);
+            }
+        } catch (error) {
+            console.error('Connection test error:', error);
+            resultDiv.innerHTML = `
+                <div class="alert alert-danger mb-0">
+                    <i class="fas fa-times-circle me-2"></i>
+                    <strong>Test failed:</strong><br>
+                    <small>${error.message}</small>
+                </div>
+            `;
+        }
+
+        // Restore button
+        testBtn.innerHTML = originalContent;
+        testBtn.disabled = false;
+    }
+
+    static async saveWorkspace() {
+        const validation = this.validateForm();
+        
+        if (!validation.isValid) {
+            ContextPulse.showToast(`Please fix the following errors: ${validation.errors.join(', ')}`, 'error');
+            return;
+        }
+
+        const saveBtn = document.getElementById('saveWorkspaceBtn');
+        const originalContent = saveBtn.innerHTML;
+
+        // Show loading state
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Saving...';
+        saveBtn.disabled = true;
+
+        try {
+            const url = this.currentMode === 'edit' ? 
+                `/api/workspaces/${this.currentWorkspaceId}` : 
+                '/api/workspaces';
+            
+            const method = this.currentMode === 'edit' ? 'PUT' : 'POST';
+            
+            const response = await fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(validation.data)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                const action = this.currentMode === 'edit' ? 'updated' : 'created';
+                ContextPulse.showToast(`Workspace ${action} successfully!`, 'success');
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('workspaceConfigModal'));
+                modal.hide();
+                
+                // Refresh workspace selector if it exists
+                if (typeof WorkspaceSelector !== 'undefined') {
+                    WorkspaceSelector.loadWorkspaces();
+                }
+                
+                // Dispatch event for other components
+                document.dispatchEvent(new CustomEvent('workspaceChanged'));
+                
+            } else {
+                throw new Error(result.error || `Failed to ${this.currentMode} workspace`);
+            }
+        } catch (error) {
+            console.error('Save workspace error:', error);
+            ContextPulse.showToast(error.message, 'error');
+        }
+
+        // Restore button
+        saveBtn.innerHTML = originalContent;
+        saveBtn.disabled = false;
+    }
+
+    static showCreateModal() {
+        this.currentMode = 'create';
+        this.currentWorkspaceId = null;
+        
+        // Reset form
+        this.resetForm();
+        
+        // Update modal title
+        document.getElementById('configModalTitle').textContent = 'Create New Workspace';
+        document.getElementById('saveWorkspaceBtnText').textContent = 'Create Workspace';
+        
+        // Show modal
+        const modal = new bootstrap.Modal(document.getElementById('workspaceConfigModal'));
+        modal.show();
+    }
+
+    static async showEditModal(workspaceId) {
+        this.currentMode = 'edit';
+        this.currentWorkspaceId = workspaceId;
+        
+        // Reset form
+        this.resetForm();
+        
+        // Update modal title
+        document.getElementById('configModalTitle').textContent = 'Edit Workspace';
+        document.getElementById('saveWorkspaceBtnText').textContent = 'Update Workspace';
+        
+        try {
+            // Load workspace data
+            const response = await fetch(`/api/workspaces/${workspaceId}`);
+            const result = await response.json();
+            
+            if (result.success) {
+                const workspace = result.data;
+                
+                // Populate form
+                document.getElementById('workspaceName').value = workspace.name;
+                document.getElementById('workspaceDescription').value = workspace.description || '';
+                
+                // Set database type
+                this.selectDatabaseType(workspace.database_type);
+                
+                // Populate connection config
+                const config = workspace.connection_config;
+                if (workspace.database_type === 'postgresql') {
+                    document.getElementById('pgHost').value = config.host || '';
+                    document.getElementById('pgPort').value = config.port || '';
+                    document.getElementById('pgDatabase').value = config.database || '';
+                    document.getElementById('pgUsername').value = config.username || '';
+                    document.getElementById('pgPassword').value = config.password || '';
+                } else if (workspace.database_type === 'oracle') {
+                    document.getElementById('oraHost').value = config.host || '';
+                    document.getElementById('oraPort').value = config.port || '';
+                    document.getElementById('oraServiceName').value = config.service_name || '';
+                    document.getElementById('oraUsername').value = config.username || '';
+                    document.getElementById('oraPassword').value = config.password || '';
+                }
+                
+                // Show modal
+                const modal = new bootstrap.Modal(document.getElementById('workspaceConfigModal'));
+                modal.show();
+                
+            } else {
+                throw new Error(result.error);
+            }
+        } catch (error) {
+            console.error('Error loading workspace for edit:', error);
+            ContextPulse.showToast('Failed to load workspace data', 'error');
+        }
+    }
+
+    static resetForm() {
+        const form = document.getElementById('workspaceConfigForm');
+        form.reset();
+        
+        // Clear validation states
+        form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        
+        // Hide sections
+        document.getElementById('connectionConfig').style.display = 'none';
+        document.getElementById('connectionTestResult').style.display = 'none';
+        
+        // Clear database type selection
+        document.querySelectorAll('.database-type-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        // Reset password visibility
+        document.getElementById('pgPassword').type = 'password';
+        document.getElementById('oraPassword').type = 'password';
+        document.querySelector('#togglePgPassword i').classList.replace('fa-eye-slash', 'fa-eye');
+        document.querySelector('#toggleOraPassword i').classList.replace('fa-eye-slash', 'fa-eye');
+    }
+}
+
+// Initialize when the modal is about to be shown
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('workspaceConfigModal');
+    modal.addEventListener('show.bs.modal', function() {
+        WorkspaceConfig.init();
+    });
+});
+</script>
+
+<style>
+.database-type-card {
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 2px solid transparent;
+}
+
+.database-type-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    border-color: var(--bs-primary);
+}
+
+.database-type-card.selected {
+    border-color: var(--bs-primary);
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.database-type-label {
+    cursor: pointer;
+    display: block;
+    margin: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.connection-config-section {
+    padding: 1rem;
+    background-color: var(--bs-gray-50);
+    border-radius: 0.375rem;
+    margin-bottom: 1rem;
+}
+
+[data-theme="dark"] .connection-config-section {
+    background-color: var(--bs-gray-800);
+}
+
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+.form-text {
+    font-size: 0.875rem;
+    color: var(--bs-secondary);
+}
+
+.invalid-feedback {
+    font-size: 0.875rem;
+}
+
+#connectionTestResult .alert {
+    font-size: 0.875rem;
+}
+
+.btn-group-sm .btn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.875rem;
+}
+
+@media (max-width: 768px) {
+    .database-type-card .card-body {
+        padding: 1rem 0.75rem;
+    }
+    
+    .database-type-card .card-title {
+        font-size: 1rem;
+    }
+    
+    .connection-config-section {
+        padding: 0.75rem;
+    }
+}
+</style>

@@ -1,0 +1,500 @@
+<!-- Workspace Selector Modal -->
+<div class="modal fade" id="workspaceSelectorModal" tabindex="-1" aria-labelledby="workspaceSelectorModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="workspaceSelectorModalLabel">
+                    <i class="fas fa-database me-2"></i>Select Workspace
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <p class="text-muted mb-4">
+                            Choose a workspace to connect to your database. Each workspace represents a configured 
+                            database environment with its own connection settings.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Current Workspace Display -->
+                <div id="currentWorkspaceSection" class="mb-4" style="display: none;">
+                    <h6 class="mb-3">Current Workspace</h6>
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <div class="row align-items-center">
+                                <div class="col">
+                                    <h6 class="card-title mb-1" id="currentWorkspaceName">-</h6>
+                                    <p class="card-text mb-0">
+                                        <span class="badge" id="currentWorkspaceType">-</span>
+                                        <span class="text-muted ms-2" id="currentWorkspaceDescription">-</span>
+                                    </p>
+                                </div>
+                                <div class="col-auto">
+                                    <button class="btn btn-outline-primary btn-sm" onclick="WorkspaceSelector.clearSelection()">
+                                        <i class="fas fa-sign-out-alt me-1"></i>Clear Selection
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading State -->
+                <div id="workspaceLoadingState" class="text-center py-4">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading workspaces...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading available workspaces...</p>
+                </div>
+
+                <!-- Error State -->
+                <div id="workspaceErrorState" class="alert alert-danger" style="display: none;">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <span id="workspaceErrorMessage">Failed to load workspaces.</span>
+                    <button class="btn btn-outline-danger btn-sm ms-2" onclick="WorkspaceSelector.loadWorkspaces()">
+                        <i class="fas fa-redo me-1"></i>Retry
+                    </button>
+                </div>
+
+                <!-- Empty State -->
+                <div id="workspaceEmptyState" class="text-center py-4" style="display: none;">
+                    <i class="fas fa-database text-muted mb-3" style="font-size: 3rem;"></i>
+                    <h6 class="text-muted">No Workspaces Available</h6>
+                    <p class="text-muted mb-3">No workspaces have been configured yet.</p>
+                    <button class="btn btn-primary" onclick="WorkspaceSelector.showCreateWorkspace()">
+                        <i class="fas fa-plus me-2"></i>Create First Workspace
+                    </button>
+                </div>
+
+                <!-- Workspaces List -->
+                <div id="workspaceListSection" style="display: none;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="mb-0">Available Workspaces</h6>
+                        <button class="btn btn-outline-primary btn-sm" onclick="WorkspaceSelector.showCreateWorkspace()">
+                            <i class="fas fa-plus me-1"></i>New Workspace
+                        </button>
+                    </div>
+                    
+                    <div id="workspacesList" class="row g-3">
+                        <!-- Workspace cards will be populated here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="confirmWorkspaceSelection" disabled onclick="WorkspaceSelector.confirmSelection()">
+                    <i class="fas fa-check me-2"></i>Use Selected Workspace
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Workspace Card Template (Hidden) -->
+<template id="workspaceCardTemplate">
+    <div class="col-md-6 workspace-card" data-workspace-id="">
+        <div class="card h-100 workspace-item" role="button" tabindex="0" onclick="WorkspaceSelector.selectWorkspace(this)" onkeypress="WorkspaceSelector.handleKeyPress(event, this)">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h6 class="card-title mb-0 workspace-name">Workspace Name</h6>
+                    <span class="badge workspace-type-badge">postgresql</span>
+                </div>
+                <p class="card-text workspace-description text-muted small mb-2">Workspace description</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted workspace-connection-info">localhost:5432</small>
+                    <div class="workspace-actions">
+                        <button class="btn btn-outline-secondary btn-sm" onclick="WorkspaceSelector.testConnection(event, this)" title="Test Connection">
+                            <i class="fas fa-plug"></i>
+                        </button>
+                        <button class="btn btn-outline-primary btn-sm" onclick="WorkspaceSelector.editWorkspace(event, this)" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                </div>
+                <!-- Selection indicator -->
+                <div class="workspace-selected-indicator" style="display: none;">
+                    <i class="fas fa-check-circle text-primary"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<!-- Workspace Selector JavaScript -->
+<script>
+class WorkspaceSelector {
+    static selectedWorkspaceId = null;
+    static workspaces = [];
+    static currentWorkspace = null;
+
+    static async init() {
+        console.log('Initializing WorkspaceSelector...');
+        await this.loadCurrentWorkspace();
+        await this.loadWorkspaces();
+    }
+
+    static async loadCurrentWorkspace() {
+        try {
+            const response = await fetch('/api/workspaces/current');
+            const result = await response.json();
+            
+            if (result.success && result.data) {
+                this.currentWorkspace = result.data;
+                this.showCurrentWorkspace(result.data);
+            } else {
+                this.hideCurrentWorkspace();
+            }
+        } catch (error) {
+            console.error('Error loading current workspace:', error);
+            this.hideCurrentWorkspace();
+        }
+    }
+
+    static showCurrentWorkspace(workspace) {
+        const section = document.getElementById('currentWorkspaceSection');
+        const nameEl = document.getElementById('currentWorkspaceName');
+        const typeEl = document.getElementById('currentWorkspaceType');
+        const descEl = document.getElementById('currentWorkspaceDescription');
+
+        nameEl.textContent = workspace.name;
+        typeEl.textContent = workspace.database_type.toUpperCase();
+        typeEl.className = `badge bg-${workspace.database_type === 'postgresql' ? 'primary' : 'warning'}`;
+        descEl.textContent = workspace.description || 'No description';
+
+        section.style.display = 'block';
+    }
+
+    static hideCurrentWorkspace() {
+        const section = document.getElementById('currentWorkspaceSection');
+        section.style.display = 'none';
+        this.currentWorkspace = null;
+    }
+
+    static async loadWorkspaces() {
+        const loadingEl = document.getElementById('workspaceLoadingState');
+        const errorEl = document.getElementById('workspaceErrorState');
+        const emptyEl = document.getElementById('workspaceEmptyState');
+        const listEl = document.getElementById('workspaceListSection');
+
+        // Show loading state
+        loadingEl.style.display = 'block';
+        errorEl.style.display = 'none';
+        emptyEl.style.display = 'none';
+        listEl.style.display = 'none';
+
+        try {
+            const response = await fetch('/api/workspaces');
+            const result = await response.json();
+
+            loadingEl.style.display = 'none';
+
+            if (result.success) {
+                this.workspaces = result.data;
+                
+                if (this.workspaces.length === 0) {
+                    emptyEl.style.display = 'block';
+                } else {
+                    this.renderWorkspaces();
+                    listEl.style.display = 'block';
+                }
+            } else {
+                throw new Error(result.error || 'Failed to load workspaces');
+            }
+        } catch (error) {
+            console.error('Error loading workspaces:', error);
+            loadingEl.style.display = 'none';
+            errorEl.style.display = 'block';
+            document.getElementById('workspaceErrorMessage').textContent = error.message;
+        }
+    }
+
+    static renderWorkspaces() {
+        const container = document.getElementById('workspacesList');
+        const template = document.getElementById('workspaceCardTemplate');
+        
+        container.innerHTML = '';
+
+        this.workspaces.forEach(workspace => {
+            const clone = template.content.cloneNode(true);
+            const card = clone.querySelector('.workspace-card');
+            
+            // Set data attributes
+            card.dataset.workspaceId = workspace.id;
+            
+            // Populate content
+            clone.querySelector('.workspace-name').textContent = workspace.name;
+            clone.querySelector('.workspace-description').textContent = workspace.description || 'No description';
+            
+            const typeBadge = clone.querySelector('.workspace-type-badge');
+            typeBadge.textContent = workspace.database_type.toUpperCase();
+            typeBadge.className = `badge bg-${workspace.database_type === 'postgresql' ? 'primary' : 'warning'}`;
+            
+            // Connection info
+            const config = workspace.connection_config;
+            let connectionInfo = '';
+            if (workspace.database_type === 'postgresql') {
+                connectionInfo = `${config.host}:${config.port}/${config.database}`;
+            } else if (workspace.database_type === 'oracle') {
+                connectionInfo = `${config.host}:${config.port}/${config.service_name}`;
+            }
+            clone.querySelector('.workspace-connection-info').textContent = connectionInfo;
+            
+            // Mark as current if it's the selected one
+            if (workspace.is_current) {
+                card.classList.add('workspace-current');
+            }
+            
+            container.appendChild(clone);
+        });
+    }
+
+    static selectWorkspace(cardElement) {
+        // Clear previous selection
+        document.querySelectorAll('.workspace-item').forEach(item => {
+            item.classList.remove('workspace-selected');
+            item.querySelector('.workspace-selected-indicator').style.display = 'none';
+        });
+
+        // Mark new selection
+        cardElement.classList.add('workspace-selected');
+        cardElement.querySelector('.workspace-selected-indicator').style.display = 'block';
+        
+        // Store selected ID
+        this.selectedWorkspaceId = parseInt(cardElement.closest('.workspace-card').dataset.workspaceId);
+        
+        // Enable confirm button
+        document.getElementById('confirmWorkspaceSelection').disabled = false;
+    }
+
+    static handleKeyPress(event, cardElement) {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            this.selectWorkspace(cardElement);
+        }
+    }
+
+    static async confirmSelection() {
+        if (!this.selectedWorkspaceId) return;
+
+        try {
+            const response = await fetch(`/api/workspaces/${this.selectedWorkspaceId}/select`, {
+                method: 'POST'
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                // Update current workspace
+                this.currentWorkspace = result.data;
+                this.showCurrentWorkspace(result.data);
+                
+                // Show success message
+                ContextPulse.showToast(`Workspace "${result.data.name}" selected successfully!`, 'success');
+                
+                // Close modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('workspaceSelectorModal'));
+                modal.hide();
+                
+                // Update navigation
+                this.updateNavigation();
+                
+                // Dispatch event for other components
+                document.dispatchEvent(new CustomEvent('workspaceChanged'));
+                
+                // Reload page if on reports to refresh with new workspace
+                if (window.location.pathname.includes('/reports')) {
+                    setTimeout(() => window.location.reload(), 1000);
+                }
+            } else {
+                throw new Error(result.error || 'Failed to select workspace');
+            }
+        } catch (error) {
+            console.error('Error selecting workspace:', error);
+            ContextPulse.showToast(error.message, 'error');
+        }
+    }
+
+    static async clearSelection() {
+        try {
+            const response = await fetch('/api/workspaces/current', {
+                method: 'DELETE'
+            });
+            const result = await response.json();
+
+            if (result.success) {
+                this.hideCurrentWorkspace();
+                ContextPulse.showToast('Workspace selection cleared', 'info');
+                
+                // Update navigation
+                this.updateNavigation();
+                
+                // Dispatch event for other components
+                document.dispatchEvent(new CustomEvent('workspaceChanged'));
+                
+                const modal = bootstrap.Modal.getInstance(document.getElementById('workspaceSelectorModal'));
+                modal.hide();
+            } else {
+                throw new Error(result.error || 'Failed to clear workspace selection');
+            }
+        } catch (error) {
+            console.error('Error clearing workspace:', error);
+            ContextPulse.showToast('Failed to clear workspace selection', 'error');
+        }
+    }
+
+    static async testConnection(event, buttonElement) {
+        event.stopPropagation();
+        
+        const workspaceId = buttonElement.closest('.workspace-card').dataset.workspaceId;
+        const originalContent = buttonElement.innerHTML;
+        
+        // Show loading state
+        buttonElement.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        buttonElement.disabled = true;
+
+        try {
+            const response = await fetch(`/api/workspaces/${workspaceId}/test`, {
+                method: 'POST'
+            });
+            const result = await response.json();
+
+            if (result.success && result.data.success) {
+                buttonElement.innerHTML = '<i class="fas fa-check text-success"></i>';
+                ContextPulse.showToast('Connection test successful!', 'success');
+            } else {
+                buttonElement.innerHTML = '<i class="fas fa-times text-danger"></i>';
+                ContextPulse.showToast(`Connection test failed: ${result.data.message}`, 'error');
+            }
+        } catch (error) {
+            buttonElement.innerHTML = '<i class="fas fa-times text-danger"></i>';
+            ContextPulse.showToast('Connection test failed', 'error');
+        }
+
+        // Restore button after 3 seconds
+        setTimeout(() => {
+            buttonElement.innerHTML = originalContent;
+            buttonElement.disabled = false;
+        }, 3000);
+    }
+
+    static editWorkspace(event, buttonElement) {
+        event.stopPropagation();
+        const workspaceId = buttonElement.closest('.workspace-card').dataset.workspaceId;
+        
+        // Hide current modal and show config modal
+        const selectorModal = bootstrap.Modal.getInstance(document.getElementById('workspaceSelectorModal'));
+        selectorModal.hide();
+        
+        // Show edit modal after selector modal is hidden
+        setTimeout(() => {
+            if (typeof WorkspaceConfig !== 'undefined') {
+                WorkspaceConfig.showEditModal(parseInt(workspaceId));
+            } else {
+                ContextPulse.showToast('Workspace configuration not available', 'error');
+            }
+        }, 300);
+    }
+
+    static showCreateWorkspace() {
+        // Hide current modal and show config modal
+        const selectorModal = bootstrap.Modal.getInstance(document.getElementById('workspaceSelectorModal'));
+        selectorModal.hide();
+        
+        // Show create modal after selector modal is hidden
+        setTimeout(() => {
+            if (typeof WorkspaceConfig !== 'undefined') {
+                WorkspaceConfig.showCreateModal();
+            } else {
+                ContextPulse.showToast('Workspace configuration not available', 'error');
+            }
+        }, 300);
+    }
+
+    static updateNavigation() {
+        // Update navigation to show current workspace
+        const navWorkspace = document.getElementById('navCurrentWorkspace');
+        if (navWorkspace) {
+            if (this.currentWorkspace) {
+                navWorkspace.innerHTML = `
+                    <i class="fas fa-database me-1"></i>
+                    ${this.currentWorkspace.name}
+                    <span class="badge bg-secondary ms-1">${this.currentWorkspace.database_type}</span>
+                `;
+                navWorkspace.style.display = 'block';
+            } else {
+                navWorkspace.style.display = 'none';
+            }
+        }
+    }
+
+    static show() {
+        const modal = new bootstrap.Modal(document.getElementById('workspaceSelectorModal'));
+        modal.show();
+        this.loadWorkspaces();
+    }
+}
+
+// Initialize when the modal is about to be shown
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = document.getElementById('workspaceSelectorModal');
+    modal.addEventListener('show.bs.modal', function() {
+        WorkspaceSelector.init();
+    });
+});
+</script>
+
+<style>
+.workspace-item {
+    transition: all 0.2s ease;
+    cursor: pointer;
+    position: relative;
+}
+
+.workspace-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.workspace-item.workspace-selected {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
+}
+
+.workspace-item.workspace-current {
+    border-color: var(--bs-success);
+    background-color: var(--bs-success-bg-subtle);
+}
+
+.workspace-selected-indicator {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 1.2rem;
+}
+
+.workspace-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.workspace-actions .btn {
+    padding: 0.25rem 0.5rem;
+}
+
+#navCurrentWorkspace {
+    font-size: 0.9rem;
+    color: rgba(255,255,255,0.75);
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .workspace-card {
+        margin-bottom: 1rem;
+    }
+    
+    #navCurrentWorkspace {
+        font-size: 0.8rem;
+    }
+}
+</style>

@@ -22,6 +22,9 @@
         <div class="container">
             <a class="navbar-brand" href="/">
                 <i class="fas fa-chart-line me-2"></i>ContextPulse
+                {% if workspace_info %}
+                <small class="text-muted ms-2">| {{ workspace_info.name }}</small>
+                {% endif %}
             </a>
             
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -46,6 +49,64 @@
                         </a>
                     </li>
                 </ul>
+                
+                <!-- Current Workspace Display -->
+                <div class="navbar-nav">
+                    <div class="nav-item dropdown">
+                        {% if workspace_info %}
+                        <span class="navbar-text me-2 d-flex align-items-center" id="navCurrentWorkspace">
+                            <span class="workspace-status-indicator" id="workspaceStatusIndicator">
+                                <i class="fas fa-circle text-warning" title="Checking connection..."></i>
+                            </span>
+                            <div class="ms-2">
+                                <strong class="workspace-name">{{ workspace_info.name }}</strong>
+                                <br>
+                                <small class="text-muted workspace-type">{{ workspace_info.database_type|title }} Database</small>
+                            </div>
+                        </span>
+                        
+                        <button class="btn btn-outline-light btn-sm dropdown-toggle" 
+                                data-bs-toggle="dropdown" 
+                                aria-expanded="false"
+                                title="Workspace Actions">
+                            <i class="fas fa-database me-1"></i>
+                            <span class="d-none d-lg-inline">{{ workspace_info.name[:15] }}{% if workspace_info.name|length > 15 %}...{% endif %}</span>
+                            <span class="d-lg-none">Workspace</span>
+                        </button>
+                        
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><h6 class="dropdown-header">
+                                <i class="fas fa-database me-2"></i>{{ workspace_info.name }}
+                            </h6></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="/reports/" title="View Reports">
+                                <i class="fas fa-chart-bar me-2"></i>View Reports
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="testWorkspaceConnection()" title="Test Connection">
+                                <i class="fas fa-plug me-2"></i>Test Connection
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="WorkspaceConfig.show({{ workspace_info.id }})" title="Edit Workspace">
+                                <i class="fas fa-edit me-2"></i>Edit Workspace
+                            </a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#" onclick="WorkspaceSelector.show()" title="Switch Workspace">
+                                <i class="fas fa-exchange-alt me-2"></i>Switch Workspace
+                            </a></li>
+                            <li><a class="dropdown-item" href="#" onclick="createNewWorkspace()" title="Create New Workspace">
+                                <i class="fas fa-plus me-2"></i>New Workspace
+                            </a></li>
+                        </ul>
+                        {% else %}
+                        <button class="btn btn-warning btn-sm" 
+                                onclick="WorkspaceSelector.show()" 
+                                title="Select Workspace">
+                            <i class="fas fa-exclamation-triangle me-1"></i>
+                            <span class="d-none d-md-inline">Select Workspace</span>
+                            <span class="d-md-none">Workspace</span>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
                 
                 <ul class="navbar-nav align-items-center">
                     <li class="nav-item me-2">
@@ -107,6 +168,12 @@
         <!-- Page Content -->
         {% block content %}{% endblock %}
     </main>
+
+    <!-- Workspace Selector Modal -->
+    {% include 'workspace_selector.html' %}
+
+    <!-- Workspace Configuration Modal -->
+    {% include 'workspace_config.html' %}
 
     <!-- Footer -->
     <footer class="footer">
@@ -177,6 +244,177 @@
             </div>
         </div>
     </div>
+
+    <!-- Session and Workspace Context -->
+    <script>
+        // Global workspace and session information
+        window.WORKSPACE_INFO = {{ workspace_info | tojson if workspace_info else 'null' }};
+        window.SESSION_INFO = {{ session_info | tojson if session_info else 'null' }};
+        window.USER_PREFERENCES = {{ user_preferences | tojson if user_preferences else '{}' }};
+        window.HAS_WORKSPACE = {{ 'true' if has_workspace else 'false' }};
+        
+        // Session management utilities
+        window.SessionManager = {
+            getWorkspaceInfo: function() {
+                return window.WORKSPACE_INFO;
+            },
+            
+            hasWorkspace: function() {
+                return window.HAS_WORKSPACE;
+            },
+            
+            getWorkspaceName: function() {
+                return window.WORKSPACE_INFO ? window.WORKSPACE_INFO.name : null;
+            },
+            
+            getWorkspaceType: function() {
+                return window.WORKSPACE_INFO ? window.WORKSPACE_INFO.database_type : null;
+            },
+            
+            updateWorkspaceContext: function(workspaceInfo) {
+                window.WORKSPACE_INFO = workspaceInfo;
+                window.HAS_WORKSPACE = workspaceInfo !== null;
+                
+                // Update navigation display
+                this.updateNavigationDisplay(workspaceInfo);
+                
+                // Trigger custom event for other components
+                window.dispatchEvent(new CustomEvent('workspaceChanged', {
+                    detail: { workspace: workspaceInfo }
+                }));
+            },
+            
+            updateNavigationDisplay: function(workspaceInfo) {
+                const navWorkspace = document.getElementById('navCurrentWorkspace');
+                const workspaceStatusIndicator = document.getElementById('workspaceStatusIndicator');
+                
+                if (navWorkspace) {
+                    if (workspaceInfo) {
+                        // Update workspace name in navigation
+                        const workspaceName = navWorkspace.querySelector('.workspace-name');
+                        const workspaceType = navWorkspace.querySelector('.workspace-type');
+                        
+                        if (workspaceName) workspaceName.textContent = workspaceInfo.name;
+                        if (workspaceType) workspaceType.textContent = workspaceInfo.database_type.charAt(0).toUpperCase() + workspaceInfo.database_type.slice(1) + ' Database';
+                        
+                        navWorkspace.style.display = '';
+                        
+                        // Test connection status
+                        this.updateConnectionStatus('checking');
+                        this.testWorkspaceConnection();
+                        
+                    } else {
+                        navWorkspace.style.display = 'none';
+                    }
+                }
+            },
+            
+            updateConnectionStatus: function(status) {
+                const indicator = document.getElementById('workspaceStatusIndicator');
+                if (!indicator) return;
+                
+                const icon = indicator.querySelector('i');
+                if (!icon) return;
+                
+                // Remove existing status classes
+                icon.className = 'fas fa-circle';
+                
+                switch (status) {
+                    case 'online':
+                        icon.classList.add('text-success');
+                        icon.title = 'Connected';
+                        break;
+                    case 'offline':
+                        icon.classList.add('text-danger');
+                        icon.title = 'Connection failed';
+                        break;
+                    case 'checking':
+                        icon.classList.add('text-warning');
+                        icon.title = 'Checking connection...';
+                        break;
+                    default:
+                        icon.classList.add('text-secondary');
+                        icon.title = 'Unknown status';
+                }
+            },
+            
+            testWorkspaceConnection: async function() {
+                if (!window.WORKSPACE_INFO) return;
+                
+                try {
+                    const response = await fetch(`/api/workspaces/${window.WORKSPACE_INFO.id}/test`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        this.updateConnectionStatus('online');
+                    } else {
+                        this.updateConnectionStatus('offline');
+                    }
+                    
+                } catch (error) {
+                    console.error('Connection test failed:', error);
+                    this.updateConnectionStatus('offline');
+                }
+            }
+        };
+        
+        console.log('Session initialized:', {
+            hasWorkspace: window.HAS_WORKSPACE,
+            workspace: window.WORKSPACE_INFO ? window.WORKSPACE_INFO.name : 'None',
+            sessionStart: window.SESSION_INFO ? window.SESSION_INFO.session_start : null
+        });
+        
+        // Global workspace navigation functions
+        window.testWorkspaceConnection = function() {
+            window.SessionManager.testWorkspaceConnection();
+        };
+        
+        window.createNewWorkspace = function() {
+            if (typeof WorkspaceConfig !== 'undefined') {
+                WorkspaceConfig.show();
+            } else {
+                console.error('WorkspaceConfig not available');
+                alert('Workspace configuration is not available on this page.');
+            }
+        };
+        
+        window.switchWorkspace = function() {
+            if (typeof WorkspaceSelector !== 'undefined') {
+                WorkspaceSelector.show();
+            } else {
+                console.error('WorkspaceSelector not available');
+                alert('Workspace selector is not available on this page.');
+            }
+        };
+        
+        window.editCurrentWorkspace = function() {
+            if (!window.WORKSPACE_INFO) {
+                alert('No workspace is currently selected.');
+                return;
+            }
+            
+            if (typeof WorkspaceConfig !== 'undefined') {
+                WorkspaceConfig.show(window.WORKSPACE_INFO.id);
+            } else {
+                console.error('WorkspaceConfig not available');
+                alert('Workspace configuration is not available on this page.');
+            }
+        };
+        
+        // Initialize connection status check when workspace is available
+        if (window.HAS_WORKSPACE) {
+            // Delay to ensure DOM is ready
+            setTimeout(() => {
+                window.SessionManager.updateNavigationDisplay(window.WORKSPACE_INFO);
+            }, 500);
+        }
+    </script>
 
     <!-- Bootstrap JavaScript -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>

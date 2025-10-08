@@ -42,7 +42,7 @@ class ClaudeService:
             logger.info("Testing Claude API connection with SSL bypass...")
             
             response = self.client.messages.create(
-                model="claude-3-haiku-20240307",
+                model="claude-3-opus-20240229",
                 max_tokens=50,
                 messages=[
                     {
@@ -98,7 +98,7 @@ Keep the response concise but thorough, focusing on actionable insights.
 """
 
             response = self.client.messages.create(
-                model="claude-3-sonnet-20240229",
+                model="claude-3-opus-20240229",
                 max_tokens=2000,
                 messages=[
                     {

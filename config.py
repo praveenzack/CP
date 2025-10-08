@@ -5,7 +5,7 @@ load_dotenv()
 
 class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
-    CLAUDE_API_KEY = os.environ.get('CLAUDE_API_KEY')
+    ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY')
     MCP_SERVER_URL = os.environ.get('MCP_SERVER_URL') or 'postgresql://localhost:5432'
     
     # PostgreSQL connection details for MCP

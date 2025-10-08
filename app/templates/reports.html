@@ -3,23 +3,47 @@
 {% block content %}
 <div class="row">
     <div class="col-12">
-        <h1>📊 upfadmin PostgreSQL Performance Reports</h1>
-        <p class="lead">AI-powered database analysis and real-time monitoring for upfadmin database</p>
+        {% if workspace_info %}
+        <h1>📊 {{ workspace_info.name }} {{ workspace_info.database_type|title }} Performance Reports</h1>
+        <p class="lead">AI-powered database analysis and real-time monitoring for {{ workspace_info.name }} database</p>
+        {% else %}
+        <h1>📊 Database Performance Reports</h1>
+        <p class="lead">Please select a workspace to view database reports</p>
+        {% endif %}
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="/">Home</a></li>
-                <li class="breadcrumb-item active" aria-current="page">upfadmin Reports</li>
+                <li class="breadcrumb-item active" aria-current="page">{% if workspace_info %}{{ workspace_info.name }} {% endif %}Reports</li>
             </ol>
         </nav>
     </div>
 </div>
+
+{% if not workspace_info %}
+<!-- No Workspace Selected Alert -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="alert alert-warning d-flex align-items-center">
+            <i class="fas fa-exclamation-triangle fa-2x me-3"></i>
+            <div>
+                <h5 class="alert-heading">No Workspace Selected</h5>
+                <p class="mb-0">Please select a workspace to view database reports and analytics.</p>
+                <hr>
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-database"></i> Select Workspace
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
 
 <!-- Live Stats Dashboard -->
 <div class="row mt-4">
     <div class="col-12">
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h5>📈 Live upfadmin Database Statistics</h5>
+                <h5>📈 Live {{ workspace_info.name }} Database Statistics</h5>
                 <div>
                     <button id="refreshDashboard" class="btn btn-outline-primary btn-sm">
                         <i class="fas fa-sync-alt"></i> Refresh
@@ -91,8 +115,9 @@
                     </div>
                     <div class="col-md-4">
                         <div class="bg-light p-3 rounded">
-                            <strong>Database:</strong>
-                            <span id="databaseName" class="fw-bold text-primary">upfadmin</span>
+                            <strong>Workspace:</strong>
+                            <span id="workspaceName" class="fw-bold text-primary">{{ workspace_info.name }}</span>
+                            <small class="text-muted d-block">{{ workspace_info.database_type|title }} Database</small>
                         </div>
                     </div>
                 </div>
@@ -102,12 +127,12 @@
                     <div class="col-12">
                         <div class="collapse" id="debugInfo">
                             <div class="card card-body bg-light">
-                                <h6>Debug Information for upfadmin:</h6>
+                                <h6>Debug Information for {{ workspace_info.name }}:</h6>
                                 <pre id="debugData" style="font-size: 0.75em; max-height: 200px; overflow-y: auto;"></pre>
                             </div>
                         </div>
                         <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#debugInfo">
-                            Toggle upfadmin Debug Info
+                            Toggle {{ workspace_info.name }} Debug Info
                         </button>
                     </div>
                 </div>
@@ -121,16 +146,16 @@
     <div class="col-md-8">
         <div class="card">
             <div class="card-header">
-                <h5>🤖 AI Performance Analysis for upfadmin</h5>
+                <h5>🤖 AI Performance Analysis for {{ workspace_info.name }}</h5>
             </div>
             <div class="card-body">
                 <div class="mb-3">
-                    <label for="questionInput" class="form-label">Ask a question about your upfadmin database:</label>
-                    <textarea class="form-control" id="questionInput" rows="3" placeholder="e.g., What are the slowest queries in upfadmin? Which tables need optimization? Are there any performance bottlenecks?">What are the current performance issues and recommendations for my upfadmin database?</textarea>
+                    <label for="questionInput" class="form-label">Ask a question about your {{ workspace_info.name }} database:</label>
+                    <textarea class="form-control" id="questionInput" rows="3" placeholder="e.g., What are the slowest queries in {{ workspace_info.name }}? Which tables need optimization? Are there any performance bottlenecks?">What are the current performance issues and recommendations for my {{ workspace_info.name }} {{ workspace_info.database_type }} database?</textarea>
                 </div>
                 <button id="analyzeBtn" class="btn btn-primary">
                     <span id="loadingSpinner" class="spinner-border spinner-border-sm d-none" role="status"></span>
-                    <i class="fas fa-brain"></i> Analyze upfadmin Performance
+                    <i class="fas fa-brain"></i> Analyze {{ workspace_info.name }} Performance
                 </button>
                 <div id="analysisResult" class="mt-3"></div>
             </div>
@@ -140,15 +165,15 @@
     <div class="col-md-4">
         <div class="card">
             <div class="card-header">
-                <h5>📋 upfadmin Quick Actions</h5>
+                <h5>📋 {{ workspace_info.name }} Quick Actions</h5>
             </div>
             <div class="card-body">
                 <div class="d-grid gap-2">
                     <button id="quickMetricsBtn" class="btn btn-success">
-                        <i class="fas fa-chart-line"></i> Get upfadmin Metrics
+                        <i class="fas fa-chart-line"></i> Get {{ workspace_info.name }} Metrics
                     </button>
                     <button id="tableAnalysisBtn" class="btn btn-info">
-                        <i class="fas fa-table"></i> Analyze upfadmin Tables
+                        <i class="fas fa-table"></i> Analyze {{ workspace_info.name }} Tables
                     </button>
                     <button id="debugTableBtn" class="btn btn-outline-warning btn-sm">
                         <i class="fas fa-bug"></i> Debug Table Analysis
@@ -169,37 +194,46 @@
     <div class="col-12">
         <div class="card">
             <div class="card-header">
-                <h5>📄 Detailed upfadmin Results</h5>
+                <h5>📄 Detailed {{ workspace_info.name }} Results</h5>
             </div>
             <div class="card-body">
                 <div class="tab-content" id="resultsTabContent">
                     <div id="detailedResults" class="mt-3">
-                        <p class="text-muted">Click on any analysis button above to see detailed results for the upfadmin database.</p>
+                        <p class="text-muted">Click on any analysis button above to see detailed results for the {{ workspace_info.name }} database.</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+
+{% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script>
+// Workspace context from template
+const WORKSPACE_INFO = {% if workspace_info %}{{ workspace_info | tojson }}{% else %}null{% endif %};
+
 // Utility functions
 function formatJsonForDisplay(data) {
     return JSON.stringify(data, null, 2);
 }
 
-function showLoading(elementId, message = 'Loading upfadmin data...') {
-    document.getElementById(elementId).innerHTML = `<div class="spinner-border spinner-border-sm" role="status"></div> ${message}`;
+function showLoading(elementId, message = 'Loading data...') {
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'database';
+    const displayMessage = message.replace('upfadmin', workspaceName);
+    document.getElementById(elementId).innerHTML = `<div class="spinner-border spinner-border-sm" role="status"></div> ${displayMessage}`;
 }
 
 function showError(elementId, error) {
-    document.getElementById(elementId).innerHTML = `<div class="alert alert-danger">❌ upfadmin Error: ${error}</div>`;
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
+    document.getElementById(elementId).innerHTML = `<div class="alert alert-danger">❌ ${workspaceName} Error: ${error}</div>`;
 }
 
 function showSuccess(elementId, message) {
-    document.getElementById(elementId).innerHTML = `<div class="alert alert-success">✅ upfadmin: ${message}</div>`;
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
+    document.getElementById(elementId).innerHTML = `<div class="alert alert-success">✅ ${workspaceName}: ${message}</div>`;
 }
 
 // Enhanced toast notification function
@@ -302,17 +336,33 @@ function createSystemStatsCards(systemStats) {
     const content = systemStats.data.content[0];
     let data = content;
     
-    // Parse if it's JSON text
-    if (typeof content === 'object' && content.text) {
+    // Handle Oracle MCP client response format
+    if (systemStats.data.rows && Array.isArray(systemStats.data.rows) && systemStats.data.rows.length > 0) {
+        data = systemStats.data.rows[0];
+    }
+    // Parse if it's JSON text (Oracle formatted response)
+    else if (typeof content === 'object' && content.text) {
         try {
-            const parsed = JSON.parse(content.text);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                data = parsed[0];
+            // Handle Oracle formatted query response
+            if (content.text.includes('Query Results')) {
+                const rowMatch = content.text.match(/Row 1: (\{.*\})/);
+                if (rowMatch) {
+                    data = eval('(' + rowMatch[1] + ')');
+                }
+            } else {
+                const parsed = JSON.parse(content.text);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    data = parsed[0];
+                }
             }
         } catch (e) {
             console.error('Error parsing system stats:', e);
         }
     }
+    
+    // Determine database type from workspace info
+    const dbType = WORKSPACE_INFO ? WORKSPACE_INFO.database_type : 'unknown';
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Unknown';
     
     return `
         <div class="row mb-3">
@@ -323,11 +373,19 @@ function createSystemStatsCards(systemStats) {
                     </div>
                     <div class="card-body">
                         <table class="table table-sm table-borderless">
-                            <tr><td><strong>Database:</strong></td><td>${data.database_name || 'upfadmin'}</td></tr>
+                            ${dbType === 'oracle' ? `
+                            <tr><td><strong>Instance:</strong></td><td>${data.INSTANCE_NAME || data.instance_name || '-'}</td></tr>
+                            <tr><td><strong>Database:</strong></td><td>${data.DATABASE_NAME || data.database_name || '-'}</td></tr>
+                            <tr><td><strong>Host:</strong></td><td>${data.HOST_NAME || data.host_name || '-'}</td></tr>
+                            <tr><td><strong>Version:</strong></td><td>${data.VERSION || data.version || '-'}</td></tr>
+                            <tr><td><strong>Status:</strong></td><td>${data.STATUS || data.status || '-'}</td></tr>
+                            ` : `
+                            <tr><td><strong>Database:</strong></td><td>${data.database_name || workspaceName}</td></tr>
                             <tr><td><strong>User:</strong></td><td>${data.current_user || '-'}</td></tr>
                             <tr><td><strong>Server Address:</strong></td><td>${data.server_address || '-'}</td></tr>
                             <tr><td><strong>Server Port:</strong></td><td>${data.server_port || '-'}</td></tr>
                             <tr><td><strong>In Recovery:</strong></td><td>${data.in_recovery ? 'Yes' : 'No'}</td></tr>
+                            `}
                         </table>
                     </div>
                 </div>
@@ -339,10 +397,16 @@ function createSystemStatsCards(systemStats) {
                     </div>
                     <div class="card-body">
                         <table class="table table-sm table-borderless">
+                            ${dbType === 'oracle' ? `
+                            <tr><td><strong>Startup Time:</strong></td><td>${data.STARTUP_TIME || data.startup_time || '-'}</td></tr>
+                            <tr><td><strong>Uptime (Days):</strong></td><td>${data.UPTIME_DAYS || data.uptime_days || '-'}</td></tr>
+                            <tr><td><strong>Uptime (Seconds):</strong></td><td>${data.UPTIME_SECONDS ? formatNumber(data.UPTIME_SECONDS) : (data.uptime_seconds ? formatNumber(data.uptime_seconds) : '-')}</td></tr>
+                            ` : `
                             <tr><td><strong>Database Size:</strong></td><td>${data.database_size_pretty || '-'}</td></tr>
                             <tr><td><strong>Size (Bytes):</strong></td><td>${data.database_size_bytes ? formatNumber(data.database_size_bytes) : '-'}</td></tr>
                             <tr><td><strong>Server Started:</strong></td><td>${data.server_start_time ? new Date(data.server_start_time).toLocaleString() : '-'}</td></tr>
-                            <tr><td><strong>Current Time:</strong></td><td>${data.current_time ? new Date(data.current_time).toLocaleString() : '-'}</td></tr>
+                            `}
+                            <tr><td><strong>Current Time:</strong></td><td>${new Date().toLocaleString()}</td></tr>
                         </table>
                     </div>
                 </div>
@@ -360,70 +424,141 @@ function createDatabaseStatsSummary(dbStats) {
     const content = dbStats.data.content[0];
     let data = content;
     
-    // Parse if it's JSON text
-    if (typeof content === 'object' && content.text) {
+    // Handle Oracle MCP client response format
+    if (dbStats.data.rows && Array.isArray(dbStats.data.rows) && dbStats.data.rows.length > 0) {
+        data = dbStats.data.rows[0];
+    }
+    // Parse if it's JSON text (Oracle formatted response)
+    else if (typeof content === 'object' && content.text) {
         try {
-            const parsed = JSON.parse(content.text);
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                data = parsed[0];
+            // Handle Oracle formatted query response
+            if (content.text.includes('Query Results')) {
+                const rowMatch = content.text.match(/Row 1: (\{.*\})/);
+                if (rowMatch) {
+                    data = eval('(' + rowMatch[1] + ')');
+                }
+            } else {
+                const parsed = JSON.parse(content.text);
+                if (Array.isArray(parsed) && parsed.length > 0) {
+                    data = parsed[0];
+                }
             }
         } catch (e) {
             console.error('Error parsing database stats:', e);
         }
     }
     
-    return `
-        <div class="card mb-3">
-            <div class="card-header">
-                <h6 class="mb-0">📊 Database Activity Summary</h6>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="text-center p-3 border rounded">
-                            <div class="h4 text-primary">${data.active_connections || 0}</div>
-                            <small class="text-muted">Active Connections</small>
+    // Determine database type from workspace info
+    const dbType = WORKSPACE_INFO ? WORKSPACE_INFO.database_type : 'unknown';
+    
+    if (dbType === 'oracle') {
+        // Oracle-specific database stats layout
+        const activeSessions = data.ACTIVE_SESSIONS || data.active_sessions || 0;
+        const totalSessions = data.TOTAL_SESSIONS || data.total_sessions || 0;
+        const dbSizeGB = data.DATABASE_SIZE_GB || data.database_size_gb || 0;
+        const aciTables = data.ACI_TABLES_COUNT || data.aci_tables_count || 0;
+        const userTables = data.USER_TABLES_COUNT || data.user_tables_count || 0;
+        
+        return `
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">📊 Oracle Database Activity Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-primary">${activeSessions}</div>
+                                <small class="text-muted">Active Sessions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-success">${totalSessions}</div>
+                                <small class="text-muted">Total Sessions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-info">${parseFloat(dbSizeGB).toFixed(2)} GB</div>
+                                <small class="text-muted">Database Size</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-warning">${aciTables}</div>
+                                <small class="text-muted">ACI Schema Tables</small>
+                            </div>
                         </div>
                     </div>
-                    <div class="col-md-3">
-                        <div class="text-center p-3 border rounded">
-                            <div class="h4 text-success">${data.cache_hit_ratio_percent || 0}%</div>
-                            <small class="text-muted">Cache Hit Ratio</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="text-center p-3 border rounded">
-                            <div class="h4 text-info">${formatNumber(data.committed_transactions || 0)}</div>
-                            <small class="text-muted">Committed Transactions</small>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="text-center p-3 border rounded">
-                            <div class="h4 text-warning">${formatNumber(data.rolled_back_transactions || 0)}</div>
-                            <small class="text-muted">Rolled Back Transactions</small>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-12">
+                            <table class="table table-sm">
+                                <tr><td><strong>Total User Tables:</strong></td><td>${formatNumber(userTables)}</td></tr>
+                                <tr><td><strong>Database Size (GB):</strong></td><td>${parseFloat(dbSizeGB).toFixed(2)} GB</td></tr>
+                                <tr><td><strong>Active/Total Sessions:</strong></td><td>${activeSessions}/${totalSessions}</td></tr>
+                            </table>
                         </div>
                     </div>
                 </div>
-                
-                <div class="row mt-3">
-                    <div class="col-md-6">
-                        <table class="table table-sm">
-                            <tr><td><strong>Tuples Returned:</strong></td><td>${formatNumber(data.tuples_returned || 0)}</td></tr>
-                            <tr><td><strong>Tuples Fetched:</strong></td><td>${formatNumber(data.tuples_fetched || 0)}</td></tr>
-                            <tr><td><strong>Tuples Inserted:</strong></td><td>${formatNumber(data.tuples_inserted || 0)}</td></tr>
-                        </table>
+            </div>
+        `;
+    } else {
+        // PostgreSQL-specific database stats layout
+        return `
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="mb-0">📊 Database Activity Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-primary">${data.active_connections || 0}</div>
+                                <small class="text-muted">Active Connections</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-success">${data.cache_hit_ratio_percent || 0}%</div>
+                                <small class="text-muted">Cache Hit Ratio</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-info">${formatNumber(data.committed_transactions || 0)}</div>
+                                <small class="text-muted">Committed Transactions</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center p-3 border rounded">
+                                <div class="h4 text-warning">${formatNumber(data.rolled_back_transactions || 0)}</div>
+                                <small class="text-muted">Rolled Back Transactions</small>
+                            </div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <table class="table table-sm">
-                            <tr><td><strong>Tuples Updated:</strong></td><td>${formatNumber(data.tuples_updated || 0)}</td></tr>
-                            <tr><td><strong>Tuples Deleted:</strong></td><td>${formatNumber(data.tuples_deleted || 0)}</td></tr>
-                            <tr><td><strong>Blocks Read from Disk:</strong></td><td>${formatNumber(data.blocks_read_from_disk || 0)}</td></tr>
-                        </table>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr><td><strong>Tuples Returned:</strong></td><td>${formatNumber(data.tuples_returned || 0)}</td></tr>
+                                <tr><td><strong>Tuples Fetched:</strong></td><td>${formatNumber(data.tuples_fetched || 0)}</td></tr>
+                                <tr><td><strong>Tuples Inserted:</strong></td><td>${formatNumber(data.tuples_inserted || 0)}</td></tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-sm">
+                                <tr><td><strong>Tuples Updated:</strong></td><td>${formatNumber(data.tuples_updated || 0)}</td></tr>
+                                <tr><td><strong>Tuples Deleted:</strong></td><td>${formatNumber(data.tuples_deleted || 0)}</td></tr>
+                                <tr><td><strong>Blocks Read from Disk:</strong></td><td>${formatNumber(data.blocks_read_from_disk || 0)}</td></tr>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    `;
+        `;
+    }
 }
 
 // Parse table data from MCP response
@@ -433,14 +568,49 @@ function parseTableData(mcpResponse) {
     }
 
     const content = mcpResponse.data.content[0];
+    
+    // Handle Oracle MCP server response format
     if (content.text) {
         try {
+            // Check if it's a formatted query result from Oracle
+            if (typeof content.text === 'string' && content.text.includes('Query Results')) {
+                // Parse Oracle formatted response
+                const lines = content.text.split('\n');
+                const results = [];
+                let inRowData = false;
+                
+                for (const line of lines) {
+                    if (line.startsWith('Row ')) {
+                        const rowMatch = line.match(/Row \d+: (\{.*\})/);
+                        if (rowMatch) {
+                            try {
+                                const rowData = eval('(' + rowMatch[1] + ')');
+                                results.push(rowData);
+                            } catch (e) {
+                                console.warn('Could not parse Oracle row data:', rowMatch[1]);
+                            }
+                        }
+                    }
+                }
+                
+                if (results.length > 0) {
+                    return results;
+                }
+            }
+            
+            // Try standard JSON parsing
             return JSON.parse(content.text);
         } catch (e) {
             console.error('Error parsing table data:', e);
             return [];
         }
     }
+    
+    // Handle direct row data from Oracle MCP client
+    if (mcpResponse.data.rows && Array.isArray(mcpResponse.data.rows)) {
+        return mcpResponse.data.rows;
+    }
+    
     return [];
 }
 
@@ -535,18 +705,21 @@ function displayFormattedResults(data) {
     return html;
 }
 
-// Enhanced Dashboard Update Function for upfadmin
+// Enhanced Dashboard Update Function with workspace awareness
 function updateDashboardFromMetrics(metricsData) {
-    console.log('Updating upfadmin dashboard with metrics:', metricsData);
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Unknown';
+    console.log(`Updating ${workspaceName} dashboard with metrics:`, metricsData);
     
     // Update debug info
     document.getElementById('debugData').textContent = formatJsonForDisplay(metricsData);
     
     try {
-        // Always set the database name to upfadmin
-        document.getElementById('databaseName').textContent = 'upfadmin';
-        document.getElementById('databaseName').className = 'fw-bold text-primary';
-        console.log('Database name confirmed as: upfadmin');
+        // Set the workspace name
+        if (document.getElementById('workspaceName')) {
+            document.getElementById('workspaceName').textContent = workspaceName;
+            document.getElementById('workspaceName').className = 'fw-bold text-primary';
+            console.log(`Workspace name confirmed as: ${workspaceName}`);
+        }
         
         // Reset other values to defaults first
         document.getElementById('connectionCount').textContent = '0';
@@ -555,17 +728,34 @@ function updateDashboardFromMetrics(metricsData) {
         document.getElementById('transactionCount').textContent = '0';
         document.getElementById('serverUptime').textContent = 'Unknown';
         
-        // Update database statistics from upfadmin
+        // Update database statistics from current workspace
         if (metricsData.database_stats && metricsData.database_stats.success) {
-            console.log('Processing upfadmin database stats:', metricsData.database_stats);
+            console.log(`Processing ${workspaceName} database stats:`, metricsData.database_stats);
             
             const dbData = metricsData.database_stats.data;
-            if (dbData && dbData.content && Array.isArray(dbData.content) && dbData.content.length > 0) {
+            let parsedStats = null;
+            
+            // Handle Oracle MCP client direct response format
+            if (dbData && dbData.rows && Array.isArray(dbData.rows) && dbData.rows.length > 0) {
+                parsedStats = dbData.rows[0];
+            }
+            // Handle formatted response format
+            else if (dbData && dbData.content && Array.isArray(dbData.content) && dbData.content.length > 0) {
                 const stats = dbData.content[0];
                 
+                // Parse if it's Oracle formatted text
+                if (typeof stats === 'object' && stats.text && stats.text.includes('Query Results')) {
+                    try {
+                        const rowMatch = stats.text.match(/Row 1: (\{.*\})/);
+                        if (rowMatch) {
+                            parsedStats = eval('(' + rowMatch[1] + ')');
+                        }
+                    } catch (e) {
+                        console.error('Error parsing Oracle database stats:', e);
+                    }
+                }
                 // Parse if it's JSON text
-                let parsedStats = stats;
-                if (typeof stats === 'object' && stats.text) {
+                else if (typeof stats === 'object' && stats.text) {
                     try {
                         const parsed = JSON.parse(stats.text);
                         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -574,40 +764,79 @@ function updateDashboardFromMetrics(metricsData) {
                     } catch (e) {
                         console.error('Error parsing database stats:', e);
                     }
+                } else {
+                    parsedStats = stats;
+                }
+            }
+            
+            if (parsedStats) {
+                console.log(`${workspaceName} database stats row:`, parsedStats);
+                
+                // Update connection count - handle both Oracle and PostgreSQL field names
+                const activeConnections = parsedStats.ACTIVE_SESSIONS || parsedStats.active_sessions || parsedStats.active_connections;
+                if (activeConnections !== undefined) {
+                    document.getElementById('connectionCount').textContent = activeConnections.toString();
                 }
                 
-                console.log('upfadmin database stats row:', parsedStats);
-                
-                // Update connection count
-                if (parsedStats.active_connections !== undefined) {
-                    document.getElementById('connectionCount').textContent = parsedStats.active_connections.toString();
-                }
-                
-                // Update cache hit ratio
+                // Update cache hit ratio (PostgreSQL specific)
                 if (parsedStats.cache_hit_ratio_percent !== undefined) {
                     const ratio = parseFloat(parsedStats.cache_hit_ratio_percent);
                     document.getElementById('cacheHitRatio').textContent = ratio.toFixed(1) + '%';
+                } else {
+                    // For Oracle, show total sessions instead
+                    const totalSessions = parsedStats.TOTAL_SESSIONS || parsedStats.total_sessions;
+                    if (totalSessions !== undefined) {
+                        document.getElementById('cacheHitRatio').textContent = totalSessions.toString();
+                        document.querySelector('#cacheHitRatio').parentElement.querySelector('small').textContent = 'Total Sessions';
+                    }
                 }
                 
-                // Update transaction count
-                if (parsedStats.committed_transactions !== undefined) {
-                    const transactions = parseInt(parsedStats.committed_transactions);
-                    document.getElementById('transactionCount').textContent = transactions.toLocaleString();
+                // Update database size
+                const dbSize = parsedStats.DATABASE_SIZE_GB || parsedStats.database_size_gb;
+                if (dbSize !== undefined) {
+                    document.getElementById('databaseSize').textContent = parseFloat(dbSize).toFixed(2) + ' GB';
+                }
+                
+                // Update transaction count - Oracle uses different field names
+                const userTables = parsedStats.ACI_TABLES_COUNT || parsedStats.aci_tables_count || parsedStats.USER_TABLES_COUNT || parsedStats.user_tables_count;
+                const transactions = parsedStats.committed_transactions;
+                if (userTables !== undefined) {
+                    document.getElementById('transactionCount').textContent = userTables.toString();
+                    document.querySelector('#transactionCount').parentElement.querySelector('small').textContent = 'User Tables';
+                } else if (transactions !== undefined) {
+                    document.getElementById('transactionCount').textContent = parseInt(transactions).toLocaleString();
                 }
             }
         }
         
-        // Update system statistics from upfadmin
+        // Update system statistics from current workspace
         if (metricsData.system_stats && metricsData.system_stats.success) {
-            console.log('Processing upfadmin system stats:', metricsData.system_stats);
+            console.log(`Processing ${workspaceName} system stats:`, metricsData.system_stats);
             
             const sysData = metricsData.system_stats.data;
-            if (sysData && sysData.content && Array.isArray(sysData.content) && sysData.content.length > 0) {
+            let parsedStats = null;
+            
+            // Handle Oracle MCP client direct response format
+            if (sysData && sysData.rows && Array.isArray(sysData.rows) && sysData.rows.length > 0) {
+                parsedStats = sysData.rows[0];
+            }
+            // Handle formatted response format
+            else if (sysData && sysData.content && Array.isArray(sysData.content) && sysData.content.length > 0) {
                 const stats = sysData.content[0];
                 
+                // Parse if it's Oracle formatted text
+                if (typeof stats === 'object' && stats.text && stats.text.includes('Query Results')) {
+                    try {
+                        const rowMatch = stats.text.match(/Row 1: (\{.*\})/);
+                        if (rowMatch) {
+                            parsedStats = eval('(' + rowMatch[1] + ')');
+                        }
+                    } catch (e) {
+                        console.error('Error parsing Oracle system stats:', e);
+                    }
+                }
                 // Parse if it's JSON text
-                let parsedStats = stats;
-                if (typeof stats === 'object' && stats.text) {
+                else if (typeof stats === 'object' && stats.text) {
                     try {
                         const parsed = JSON.parse(stats.text);
                         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -616,37 +845,55 @@ function updateDashboardFromMetrics(metricsData) {
                     } catch (e) {
                         console.error('Error parsing system stats:', e);
                     }
+                } else {
+                    parsedStats = stats;
+                }
+            }
+            
+            if (parsedStats) {
+                console.log(`${workspaceName} system stats row:`, parsedStats);
+                
+                // Update database size (if not already set by database_stats)
+                if (!document.getElementById('databaseSize').textContent.includes('GB')) {
+                    if (parsedStats.database_size_pretty) {
+                        document.getElementById('databaseSize').textContent = parsedStats.database_size_pretty;
+                    }
                 }
                 
-                console.log('upfadmin system stats row:', parsedStats);
+                // Calculate and display uptime using Oracle or PostgreSQL data
+                const uptimeSeconds = parsedStats.UPTIME_SECONDS || parsedStats.uptime_seconds;
+                const uptimeDays = parsedStats.UPTIME_DAYS || parsedStats.uptime_days;
                 
-                // Update database size
-                if (parsedStats.database_size_pretty) {
-                    document.getElementById('databaseSize').textContent = parsedStats.database_size_pretty;
-                }
-                
-                // Calculate and display uptime using improved data
-                if (parsedStats.uptime_seconds) {
-                    const uptimeSeconds = parseInt(parsedStats.uptime_seconds);
-                    const uptimeDays = Math.floor(uptimeSeconds / (24 * 3600));
-                    const uptimeHours = Math.floor((uptimeSeconds % (24 * 3600)) / 3600);
-                    const uptimeMinutes = Math.floor((uptimeSeconds % 3600) / 60);
-                    document.getElementById('serverUptime').textContent = `${uptimeDays}d ${uptimeHours}h ${uptimeMinutes}m`;
-                } else if (parsedStats.server_start_time) {
-                    // Fallback to previous calculation method
-                    const startTime = new Date(parsedStats.server_start_time);
-                    const now = new Date();
-                    const uptimeMs = now - startTime;
-                    const uptimeDays = Math.floor(uptimeMs / (1000 * 60 * 60 * 24));
-                    const uptimeHours = Math.floor((uptimeMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                    document.getElementById('serverUptime').textContent = `${uptimeDays}d ${uptimeHours}h`;
+                if (uptimeSeconds) {
+                    const seconds = parseInt(uptimeSeconds);
+                    const days = Math.floor(seconds / (24 * 3600));
+                    const hours = Math.floor((seconds % (24 * 3600)) / 3600);
+                    const minutes = Math.floor((seconds % 3600) / 60);
+                    document.getElementById('serverUptime').textContent = `${days}d ${hours}h ${minutes}m`;
+                } else if (uptimeDays) {
+                    const days = Math.floor(parseFloat(uptimeDays));
+                    const hours = Math.floor((parseFloat(uptimeDays) % 1) * 24);
+                    document.getElementById('serverUptime').textContent = `${days}d ${hours}h`;
+                } else if (parsedStats.server_start_time || parsedStats.STARTUP_TIME || parsedStats.startup_time) {
+                    // Fallback to calculation from start time
+                    const startTimeStr = parsedStats.server_start_time || parsedStats.STARTUP_TIME || parsedStats.startup_time;
+                    try {
+                        const startTime = new Date(startTimeStr);
+                        const now = new Date();
+                        const uptimeMs = now - startTime;
+                        const days = Math.floor(uptimeMs / (1000 * 60 * 60 * 24));
+                        const hours = Math.floor((uptimeMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                        document.getElementById('serverUptime').textContent = `${days}d ${hours}h`;
+                    } catch (e) {
+                        console.error('Error parsing start time:', startTimeStr);
+                    }
                 }
             }
         }
         
         // Use dedicated uptime data if available
         if (metricsData.database_uptime && metricsData.database_uptime.success) {
-            console.log('Processing upfadmin dedicated uptime:', metricsData.database_uptime);
+            console.log(`Processing ${workspaceName} dedicated uptime:`, metricsData.database_uptime);
             
             const uptimeData = metricsData.database_uptime.data;
             if (uptimeData && uptimeData.content && Array.isArray(uptimeData.content) && uptimeData.content.length > 0) {
@@ -659,7 +906,7 @@ function updateDashboardFromMetrics(metricsData) {
                         const uptimeArray = JSON.parse(uptimeContent.text);
                         if (Array.isArray(uptimeArray) && uptimeArray.length > 0) {
                             const uptime = uptimeArray[0];
-                            console.log('upfadmin parsed uptime row:', uptime);
+                            console.log(`${workspaceName} parsed uptime row:`, uptime);
                             
                             if (uptime.uptime_seconds) {
                                 const uptimeSeconds = parseInt(uptime.uptime_seconds);
@@ -667,17 +914,17 @@ function updateDashboardFromMetrics(metricsData) {
                                 const uptimeHours = Math.floor((uptimeSeconds % (24 * 3600)) / 3600);
                                 const uptimeMinutes = Math.floor((uptimeSeconds % 3600) / 60);
                                 document.getElementById('serverUptime').textContent = `${uptimeDays}d ${uptimeHours}h ${uptimeMinutes}m`;
-                                console.log(`upfadmin uptime set to: ${uptimeDays}d ${uptimeHours}h ${uptimeMinutes}m`);
+                                console.log(`${workspaceName} uptime set to: ${uptimeDays}d ${uptimeHours}h ${uptimeMinutes}m`);
                             } else if (uptime.uptime_days !== undefined && uptime.uptime_hours !== undefined) {
                                 const days = Math.floor(uptime.uptime_days);
                                 const hours = Math.floor(uptime.uptime_hours % 24);
                                 const minutes = Math.floor(uptime.uptime_minutes % 60);
                                 document.getElementById('serverUptime').textContent = `${days}d ${hours}h ${minutes}m`;
-                                console.log(`upfadmin uptime set to: ${days}d ${hours}h ${minutes}m`);
+                                console.log(`${workspaceName} uptime set to: ${days}d ${hours}h ${minutes}m`);
                             }
                         }
                     } catch (parseError) {
-                        console.error('Error parsing upfadmin uptime JSON:', parseError);
+                        console.error(`Error parsing ${workspaceName} uptime JSON:`, parseError);
                         console.log('Raw uptime text:', uptimeContent.text);
                     }
                 }
@@ -691,28 +938,32 @@ function updateDashboardFromMetrics(metricsData) {
         // Update timestamp
         document.getElementById('lastRefresh').textContent = `Last updated: ${new Date().toLocaleTimeString()}`;
         
-        console.log('upfadmin dashboard update completed successfully');
+        console.log(`${workspaceName} dashboard update completed successfully`);
         
     } catch (error) {
-        console.error('Error updating upfadmin dashboard:', error);
+        console.error(`Error updating ${workspaceName} dashboard:`, error);
         
-        // Show error state but keep database name
+        // Show error state but keep workspace name
         document.getElementById('serverStatus').textContent = 'Error';
         document.getElementById('serverStatus').className = 'badge bg-danger';
         document.getElementById('lastRefresh').textContent = `Error: ${error.message}`;
-        document.getElementById('databaseName').textContent = 'upfadmin';
-        document.getElementById('databaseName').className = 'fw-bold text-danger';
+        if (document.getElementById('workspaceName')) {
+            document.getElementById('workspaceName').textContent = workspaceName;
+            document.getElementById('workspaceName').className = 'fw-bold text-danger';
+        }
     }
 }
 
-// Refresh Dashboard for upfadmin
+// Refresh Dashboard
 document.getElementById('refreshDashboard').addEventListener('click', function() {
     const btn = this;
     const originalText = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing upfadmin...';
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
     
-    console.log('Starting upfadmin dashboard refresh...');
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Refreshing ${workspaceName}...`;
+    
+    console.log(`Starting ${workspaceName} dashboard refresh...`);
     
     fetch('/reports/quick-metrics', {
         method: 'POST',
@@ -720,33 +971,37 @@ document.getElementById('refreshDashboard').addEventListener('click', function()
         body: JSON.stringify({})
     })
     .then(response => {
-        console.log('upfadmin response received:', response.status);
+        console.log(`${workspaceName} response received:`, response.status);
         return response.json();
     })
     .then(data => {
-        console.log('upfadmin data received:', data);
+        console.log(`${workspaceName} data received:`, data);
         
         if (data.success) {
             updateDashboardFromMetrics(data.data);
-            showToast('upfadmin dashboard refreshed successfully!', 'success');
+            showToast(`${workspaceName} dashboard refreshed successfully!`, 'success');
         } else {
-            console.error('Failed to refresh upfadmin dashboard:', data.error);
+            console.error(`Failed to refresh ${workspaceName} dashboard:`, data.error);
             document.getElementById('serverStatus').textContent = 'Error';
             document.getElementById('serverStatus').className = 'badge bg-danger';
             document.getElementById('lastRefresh').textContent = `Error: ${data.error}`;
-            document.getElementById('databaseName').textContent = 'upfadmin';
-            document.getElementById('databaseName').className = 'fw-bold text-danger';
-            showToast(`upfadmin refresh failed: ${data.error}`, 'danger');
+            if (document.getElementById('workspaceName')) {
+                document.getElementById('workspaceName').textContent = workspaceName;
+                document.getElementById('workspaceName').className = 'fw-bold text-danger';
+            }
+            showToast(`${workspaceName} refresh failed: ${data.error}`, 'danger');
         }
     })
     .catch(error => {
-        console.error('upfadmin dashboard refresh error:', error);
+        console.error(`${workspaceName} dashboard refresh error:`, error);
         document.getElementById('serverStatus').textContent = 'Error';
         document.getElementById('serverStatus').className = 'badge bg-danger';
         document.getElementById('lastRefresh').textContent = `Network error: ${error.message}`;
-        document.getElementById('databaseName').textContent = 'upfadmin';
-        document.getElementById('databaseName').className = 'fw-bold text-danger';
-        showToast(`upfadmin network error: ${error.message}`, 'danger');
+        if (document.getElementById('workspaceName')) {
+            document.getElementById('workspaceName').textContent = workspaceName;
+            document.getElementById('workspaceName').className = 'fw-bold text-danger';
+        }
+        showToast(`${workspaceName} network error: ${error.message}`, 'danger');
     })
     .finally(() => {
         btn.disabled = false;
@@ -754,16 +1009,17 @@ document.getElementById('refreshDashboard').addEventListener('click', function()
     });
 });
 
-// Performance Analysis for upfadmin
+// Performance Analysis
 document.getElementById('analyzeBtn').addEventListener('click', function() {
     const question = document.getElementById('questionInput').value;
     const resultDiv = 'analysisResult';
     const spinner = document.getElementById('loadingSpinner');
     const btn = this;
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'database';
     
     btn.disabled = true;
     spinner.classList.remove('d-none');
-    document.getElementById(resultDiv).innerHTML = '<div class="alert alert-info"><i class="fas fa-brain"></i> Analyzing upfadmin database performance with Claude AI...</div>';
+    document.getElementById(resultDiv).innerHTML = `<div class="alert alert-info"><i class="fas fa-brain"></i> Analyzing ${workspaceName} database performance with Claude AI...</div>`;
     
     fetch('/reports/analyze', {
         method: 'POST',
@@ -796,9 +1052,10 @@ document.getElementById('analyzeBtn').addEventListener('click', function() {
         console.log('Analysis data received:', data);
         
         if (data.success) {
+            const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
             document.getElementById(resultDiv).innerHTML = `
                 <div class="alert alert-success">
-                    <h6><i class="fas fa-check-circle"></i> upfadmin Analysis Complete</h6>
+                    <h6><i class="fas fa-check-circle"></i> ${workspaceName} Analysis Complete</h6>
                     <div class="analysis-content">
                         <div class="mb-3">
                             <strong>Question:</strong> ${data.question}
@@ -812,7 +1069,7 @@ document.getElementById('analyzeBtn').addEventListener('click', function() {
             
             // Show formatted detailed data instead of raw JSON
             document.getElementById('detailedResults').innerHTML = displayFormattedResults({
-                database: 'upfadmin',
+                database: workspaceName,
                 performance_data: data.performance_data,
                 system_stats: data.system_stats,
                 database_stats: data.database_stats,
@@ -820,14 +1077,16 @@ document.getElementById('analyzeBtn').addEventListener('click', function() {
                 database_uptime: data.database_uptime
             });
             
-            showToast('upfadmin analysis completed successfully!', 'success');
+            showToast(`${workspaceName} analysis completed successfully!`, 'success');
         } else {
-            showError(resultDiv, `upfadmin analysis failed: ${data.error}`);
+            const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
+            showError(resultDiv, `${workspaceName} analysis failed: ${data.error}`);
         }
     })
     .catch(error => {
         console.error('Analysis error:', error);
-        showError(resultDiv, `upfadmin analysis error: ${error.message}`);
+        const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
+        showError(resultDiv, `${workspaceName} analysis error: ${error.message}`);
     })
     .finally(() => {
         btn.disabled = false;
@@ -835,10 +1094,12 @@ document.getElementById('analyzeBtn').addEventListener('click', function() {
     });
 });
 
-// Quick Metrics for upfadmin
+// Quick Metrics
 document.getElementById('quickMetricsBtn').addEventListener('click', function() {
     const resultDiv = 'quickActionsResult';
-    showLoading(resultDiv, 'Getting upfadmin detailed metrics...');
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'database';
+    
+    showLoading(resultDiv, `Getting ${workspaceName} detailed metrics...`);
     
     fetch('/reports/quick-metrics', {
         method: 'POST',
@@ -850,7 +1111,7 @@ document.getElementById('quickMetricsBtn').addEventListener('click', function() 
         if (data.success) {
             document.getElementById(resultDiv).innerHTML = `
                 <div class="alert alert-success">
-                    <h6><i class="fas fa-chart-line"></i> upfadmin Metrics Retrieved</h6>
+                    <h6><i class="fas fa-chart-line"></i> ${WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database'} Metrics Retrieved</h6>
                     <small>Data updated in dashboard and detailed view</small>
                 </div>
             `;
@@ -860,27 +1121,28 @@ document.getElementById('quickMetricsBtn').addEventListener('click', function() 
             // Show formatted results instead of raw JSON
             document.getElementById('detailedResults').innerHTML = displayFormattedResults(data.data);
             
-            showToast('upfadmin metrics retrieved successfully!', 'success');
+            showToast(`${workspaceName} metrics retrieved successfully!`, 'success');
         } else {
-            showError(resultDiv, `Failed to get upfadmin metrics: ${data.error}`);
+            showError(resultDiv, `Failed to get ${workspaceName} metrics: ${data.error}`);
         }
     })
     .catch(error => {
-        showError(resultDiv, `upfadmin metrics error: ${error.message}`);
+        showError(resultDiv, `${workspaceName} metrics error: ${error.message}`);
     });
 });
 
-// Table Analysis for upfadmin - Enhanced error handling
+// Table Analysis - Enhanced error handling
 document.getElementById('tableAnalysisBtn').addEventListener('click', function() {
     const resultDiv = 'quickActionsResult';
     const btn = this;
     const originalText = btn.innerHTML;
+    const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'database';
     
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
-    showLoading(resultDiv, 'Analyzing upfadmin tables...');
+    showLoading(resultDiv, `Analyzing ${workspaceName} tables...`);
     
-    console.log('Starting upfadmin table analysis...');
+    console.log(`Starting ${workspaceName} table analysis...`);
     
     fetch('/reports/table-analysis', {
         method: 'POST',
@@ -912,9 +1174,10 @@ document.getElementById('tableAnalysisBtn').addEventListener('click', function()
         console.log('Table analysis data received:', data);
         
         if (data.success) {
+            const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
             document.getElementById(resultDiv).innerHTML = `
                 <div class="alert alert-success">
-                    <h6><i class="fas fa-table"></i> upfadmin Table Analysis Complete</h6>
+                    <h6><i class="fas fa-table"></i> ${workspaceName} Table Analysis Complete</h6>
                     <small>${data.message || 'Results shown in detailed view'}</small>
                     ${data.partial_success ? '<br><small class="text-warning">Some metrics failed - check logs</small>' : ''}
                 </div>
@@ -924,17 +1187,19 @@ document.getElementById('tableAnalysisBtn').addEventListener('click', function()
             document.getElementById('detailedResults').innerHTML = displayFormattedResults(data.data);
             
             // Show toast notification
-            showToast('upfadmin table analysis completed!', 'success');
+            showToast(`${workspaceName} table analysis completed!`, 'success');
         } else {
             console.error('Table analysis failed:', data.error);
-            showError(resultDiv, `upfadmin table analysis failed: ${data.error}`);
-            showToast(`upfadmin table analysis failed: ${data.error}`, 'danger');
+            const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
+            showError(resultDiv, `${workspaceName} table analysis failed: ${data.error}`);
+            showToast(`${workspaceName} table analysis failed: ${data.error}`, 'danger');
         }
     })
     .catch(error => {
         console.error('Table analysis error:', error);
-        showError(resultDiv, `upfadmin table analysis error: ${error.message}`);
-        showToast(`upfadmin table analysis error: ${error.message}`, 'danger');
+        const workspaceName = WORKSPACE_INFO ? WORKSPACE_INFO.name : 'Database';
+        showError(resultDiv, `${workspaceName} table analysis error: ${error.message}`);
+        showToast(`${workspaceName} table analysis error: ${error.message}`, 'danger');
     })
     .finally(() => {
         btn.disabled = false;
@@ -1006,16 +1271,18 @@ document.getElementById('debugTableBtn').addEventListener('click', function() {
     });
 });
 
-// Auto-refresh upfadmin dashboard every 60 seconds
+// Auto-refresh dashboard every 60 seconds
 setInterval(() => {
     document.getElementById('refreshDashboard').click();
 }, 60000);
 
-// Initial upfadmin dashboard load
+// Initial dashboard load
 document.addEventListener('DOMContentLoaded', function() {
-    // Set database name immediately
-    document.getElementById('databaseName').textContent = 'upfadmin';
-    document.getElementById('databaseName').className = 'fw-bold text-primary';
+    // Set workspace name immediately
+    if (WORKSPACE_INFO && document.getElementById('workspaceName')) {
+        document.getElementById('workspaceName').textContent = WORKSPACE_INFO.name;
+        document.getElementById('workspaceName').className = 'fw-bold text-primary';
+    }
     
     setTimeout(() => {
         document.getElementById('refreshDashboard').click();
